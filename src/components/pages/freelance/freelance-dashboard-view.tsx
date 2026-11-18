@@ -14,6 +14,7 @@ import {
   FREELANCE_STAGES,
 } from "@/types/freelance-client";
 import DailyOutreachJar from "@/components/freelance/dashboard/daily-outreach-jar";
+import ContactedLeadsSection from "@/components/freelance/dashboard/contacted-leads-section";
 import {
   Users,
   Briefcase,
@@ -24,6 +25,8 @@ import {
   ArrowUpRight,
   Send,
   Calendar,
+  Copy,
+  Check,
 } from "lucide-react";
 
 interface FreelanceDashboardViewProps {
@@ -60,6 +63,30 @@ export default function FreelanceDashboardView({
   const [stageFilter, setStageFilter] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [snoozingId, setSnoozingId] = useState<string | null>(null);
+  const [tableCopiedId, setTableCopiedId] = useState<string | null>(null);
+
+  const handleTableCopy = async (c: IFreelanceClient) => {
+    const lines: string[] = [
+      `Company: ${c.companyName}`,
+      `Contact: ${c.contactName}`,
+    ];
+    if (c.email) lines.push(`Email: ${c.email}`);
+    if (c.mobile) lines.push(`Phone: ${c.mobile}`);
+    if (c.website) lines.push(`Website: ${c.website}`);
+    if (c.location) lines.push(`Location: ${c.location}`);
+    lines.push(`Source: ${c.leadSource}`);
+    lines.push(`Outreached: ${c.outreachDate}`);
+    lines.push(`Stage: ${c.currentStage}`);
+    if (c.initialNotes) lines.push(`Notes: ${c.initialNotes}`);
+
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      setTableCopiedId(c._id || c.companyName);
+      setTimeout(() => setTableCopiedId(null), 2000);
+    } catch {
+      // fallback
+    }
+  };
 
   const fetchDashboardData = useCallback(async () => {
     try {
@@ -273,6 +300,13 @@ export default function FreelanceDashboardView({
         </Card>
       )}
 
+      {/* Contacted Businesses Directory & 1-Click Copy Section */}
+      <ContactedLeadsSection
+        clients={clients}
+        todayString={todayString}
+        onOpenQuickAddLead={onOpenQuickAddLead}
+      />
+
       {/* Filter & Search Bar */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         {/* Stage Filter Chips */}
@@ -416,6 +450,30 @@ export default function FreelanceDashboardView({
 
                     <td className="py-3 px-4 text-right">
                       <div className="flex items-center justify-end gap-1.5">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleTableCopy(client)}
+                          className={`text-[11px] py-1 px-2 flex items-center gap-1 transition-colors ${
+                            tableCopiedId === client._id
+                              ? "text-emerald-400 bg-emerald-500/10"
+                              : "text-zinc-400 hover:text-white"
+                          }`}
+                          title="Copy client contact details"
+                        >
+                          {tableCopiedId === client._id ? (
+                            <>
+                              <Check className="w-3 h-3 text-emerald-400" />
+                              <span className="text-[10px]">Copied</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3 h-3" />
+                              <span className="text-[10px]">Copy</span>
+                            </>
+                          )}
+                        </Button>
                         <Link href={`/freelance/clients/${client._id}`}>
                           <Button
                             variant="secondary"
