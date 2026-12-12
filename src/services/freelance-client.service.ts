@@ -158,6 +158,17 @@ export async function updateFreelanceClient(
     }
   }
 
+  // Merge nested stage subdocuments so partial API/CLI updates preserve existing fields
+  const stageKeys = ["scoping", "contract", "build", "test", "launch", "postLaunch"] as const;
+  for (const key of stageKeys) {
+    if (updates[key] && typeof updates[key] === "object") {
+      const existingVal = existing[key]
+        ? JSON.parse(JSON.stringify(existing[key]))
+        : {};
+      updates[key] = { ...existingVal, ...updates[key] } as never;
+    }
+  }
+
   const updated = await FreelanceClient.findOneAndUpdate(
     { _id: id, $or: [{ userEmail: email }, { userEmail }] },
     { $set: updates },

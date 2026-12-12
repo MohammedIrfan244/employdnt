@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/auth";
+import { resolveApiUserEmail, unauthorizedResponse } from "@/lib/api-auth";
 import {
   getFreelanceClients,
   createFreelanceClient,
@@ -9,10 +9,9 @@ import {
 
 export async function GET(req: NextRequest) {
   try {
-    const session = await auth();
-    const userEmail = session?.user?.email;
+    const userEmail = await resolveApiUserEmail(req);
     if (!userEmail) {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+      return unauthorizedResponse();
     }
 
     const { searchParams } = new URL(req.url);
@@ -42,10 +41,9 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const session = await auth();
-    const userEmail = session?.user?.email;
+    const userEmail = await resolveApiUserEmail(req);
     if (!userEmail) {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+      return unauthorizedResponse();
     }
 
     const body = await req.json();

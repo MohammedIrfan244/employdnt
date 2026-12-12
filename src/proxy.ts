@@ -3,16 +3,15 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 export async function proxy(request: NextRequest) {
-  const session = await auth();
   const { pathname } = request.nextUrl;
 
-  const isAuthPage = pathname.startsWith("/login") || pathname.startsWith("/register");
-  const isApiAuth = pathname.startsWith("/api/auth");
-
-  // Allow static files, api auth, etc.
-  if (isApiAuth) {
+  // Never redirect API requests to /login; API routes enforce session or API key auth directly
+  if (pathname.startsWith("/api/")) {
     return NextResponse.next();
   }
+
+  const session = await auth();
+  const isAuthPage = pathname.startsWith("/login") || pathname.startsWith("/register");
 
   // If user is not logged in and trying to access protected dashboard routes
   if (!session?.user && !isAuthPage) {
@@ -36,14 +35,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    /*
-     * Match all request paths except for the ones starting with:
-     * - api/auth (NextAuth API routes)
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     */
-    "/((?!api/auth|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };
-

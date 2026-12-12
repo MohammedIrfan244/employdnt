@@ -15,12 +15,12 @@ const UserSchema = new Schema<IUser>(
       trim: true,
       lowercase: true,
     },
+    passwordHash: {
+      type: String,
+      select: false,
+    },
     image: {
       type: String,
-    },
-    googleId: {
-      type: String,
-      sparse: true,
     },
     defaultFollowUpDays: {
       type: Number,

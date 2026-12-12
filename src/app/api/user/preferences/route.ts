@@ -1,15 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/auth";
+import { resolveApiUserEmail, unauthorizedResponse } from "@/lib/api-auth";
 import { connectDB } from "@/lib/mongodb";
 import { User } from "@/models/user.model";
 import { DEFAULT_FOLLOW_UP_DAYS, DEFAULT_INITIAL_TARGET } from "@/lib/constants";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const session = await auth();
-    const rawEmail = session?.user?.email;
+    const rawEmail = await resolveApiUserEmail(req);
     if (!rawEmail) {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+      return unauthorizedResponse();
     }
 
     const email = rawEmail.toLowerCase().trim();
@@ -47,10 +46,9 @@ export async function GET() {
 
 export async function PUT(req: NextRequest) {
   try {
-    const session = await auth();
-    const rawEmail = session?.user?.email;
+    const rawEmail = await resolveApiUserEmail(req);
     if (!rawEmail) {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+      return unauthorizedResponse();
     }
 
     const email = rawEmail.toLowerCase().trim();

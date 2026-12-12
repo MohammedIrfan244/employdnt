@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/auth";
+import { resolveApiUserEmail, unauthorizedResponse } from "@/lib/api-auth";
 import { getUserProfile, updateUserProfile } from "@/services/profile.service";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const session = await auth();
-    const userEmail = session?.user?.email;
+    const userEmail = await resolveApiUserEmail(req);
     if (!userEmail) {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+      return unauthorizedResponse();
     }
 
     const profile = await getUserProfile(userEmail);
@@ -20,10 +19,9 @@ export async function GET() {
 
 export async function PUT(req: NextRequest) {
   try {
-    const session = await auth();
-    const userEmail = session?.user?.email;
+    const userEmail = await resolveApiUserEmail(req);
     if (!userEmail) {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+      return unauthorizedResponse();
     }
 
     const body = await req.json();

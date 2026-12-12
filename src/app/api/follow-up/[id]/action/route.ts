@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/auth";
+import { resolveApiUserEmail, unauthorizedResponse } from "@/lib/api-auth";
 import {
   completeFollowUp,
   postponeFollowUp,
@@ -12,10 +12,9 @@ interface RouteParams {
 
 export async function POST(request: NextRequest, { params }: RouteParams) {
   try {
-    const session = await auth();
-    const userEmail = session?.user?.email;
+    const userEmail = await resolveApiUserEmail(request);
     if (!userEmail) {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+      return unauthorizedResponse();
     }
 
     const { id } = await params;

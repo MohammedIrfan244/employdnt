@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/auth";
+import { resolveApiUserEmail, unauthorizedResponse } from "@/lib/api-auth";
 import { snoozeScopingClient } from "@/services/freelance-client.service";
 
 export async function POST(
@@ -7,10 +7,9 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const session = await auth();
-    const userEmail = session?.user?.email;
+    const userEmail = await resolveApiUserEmail(req);
     if (!userEmail) {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+      return unauthorizedResponse();
     }
 
     const { id } = await params;

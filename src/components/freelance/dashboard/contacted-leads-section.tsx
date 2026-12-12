@@ -6,7 +6,7 @@ import Card from "@/components/ui/card";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
 import Badge from "@/components/ui/badge";
-import { IFreelanceClient, FreelanceStage } from "@/types/freelance-client";
+import { IFreelanceClient } from "@/types/freelance-client";
 import { formatClientDate } from "@/lib/date-utils";
 import {
   Building2,
@@ -26,9 +26,7 @@ import {
   FileText,
   Download,
   X,
-  Sparkles,
   ArrowUpRight,
-  Filter,
 } from "lucide-react";
 
 interface ContactedLeadsSectionProps {
@@ -46,7 +44,6 @@ export default function ContactedLeadsSection({
 }: ContactedLeadsSectionProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [dateFilter, setDateFilter] = useState<"all" | "today" | "week">("all");
-  const [stageFilter, setStageFilter] = useState<string>("All");
   const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
 
   // Copy feedbacks
@@ -60,34 +57,31 @@ export default function ContactedLeadsSection({
   const [previewFormat, setPreviewFormat] = useState<CopyFormat>("text");
   const [previewCopied, setPreviewCopied] = useState(false);
 
-  // Calculate today and 7-day bounds
-  const todayDateStr = useMemo(() => {
-    if (todayString) return todayString;
-    return new Date().toISOString().split("T")[0];
-  }, [todayString]);
+  // Calculate today and 7-day bounds purely from hydrated todayString to avoid SSR/prerender Date mismatches
+  const todayDateStr = todayString || "";
 
   const sevenDaysAgoStr = useMemo(() => {
-    const d = new Date();
-    d.setDate(d.getDate() - 7);
-    return d.toISOString().split("T")[0];
-  }, []);
+    if (!todayString) return "";
+    const [y, m, d] = todayString.split("-").map(Number);
+    if (!y || !m || !d) return "";
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    dt.setUTCDate(dt.getUTCDate() - 7);
+    return dt.toISOString().split("T")[0];
+  }, [todayString]);
 
   // Filter clients
   const filteredClients = useMemo(() => {
     return clients.filter((client) => {
       // Date filter
-      if (dateFilter === "today" && client.outreachDate !== todayDateStr) {
-        return false;
-      }
-      if (dateFilter === "week") {
-        if (!client.outreachDate || client.outreachDate < sevenDaysAgoStr) {
+      if (dateFilter === "today") {
+        if (!todayDateStr || client.outreachDate !== todayDateStr) {
           return false;
         }
       }
-
-      // Stage filter
-      if (stageFilter !== "All" && client.currentStage !== stageFilter) {
-        return false;
+      if (dateFilter === "week") {
+        if (!sevenDaysAgoStr || !client.outreachDate || client.outreachDate < sevenDaysAgoStr) {
+          return false;
+        }
       }
 
       // Search query
@@ -115,14 +109,16 @@ export default function ContactedLeadsSection({
 
       return true;
     });
-  }, [clients, dateFilter, stageFilter, searchQuery, todayDateStr, sevenDaysAgoStr]);
+  }, [clients, dateFilter, searchQuery, todayDateStr, sevenDaysAgoStr]);
 
   // Counts for filter pills
   const todayCount = useMemo(() => {
+    if (!todayDateStr) return 0;
     return clients.filter((c) => c.outreachDate === todayDateStr).length;
   }, [clients, todayDateStr]);
 
   const weekCount = useMemo(() => {
+    if (!sevenDaysAgoStr) return 0;
     return clients.filter((c) => c.outreachDate && c.outreachDate >= sevenDaysAgoStr).length;
   }, [clients, sevenDaysAgoStr]);
 
@@ -148,7 +144,7 @@ export default function ContactedLeadsSection({
     if (items.length === 0) return "No leads to display.";
 
     if (format === "text") {
-      const header = `=== CONTACTED BUSINESSES LEADS (${items.length}) ===\nGenerated on: ${new Date().toLocaleDateString()}\n\n`;
+      const header = `=== CONTACTED BUSINESSES LEADS (${items.length}) ===\nGenerated on: ${todayDateStr || "Today"}\n\n`;
       const body = items
         .map((c, idx) => {
           return [
@@ -484,6 +480,17 @@ export default function ContactedLeadsSection({
               ? "Try resetting your search query or date filter."
               : "Log your first client outreach using the + Add Lead button above."}
           </p>
+          {onOpenQuickAddLead && !searchQuery && dateFilter === "all" && (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={onOpenQuickAddLead}
+              className="text-xs mt-1"
+            >
+              + Add Lead
+            </Button>
+          )}
         </div>
       ) : viewMode === "cards" ? (
         /* Cards View */

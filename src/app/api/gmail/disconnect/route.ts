@@ -1,14 +1,14 @@
-import { NextResponse } from "next/server";
-import { auth } from "@/auth";
+import { NextRequest, NextResponse } from "next/server";
+import { resolveApiUserEmail, unauthorizedResponse } from "@/lib/api-auth";
 import { disconnectGmail } from "@/services/user.service";
 
-export async function POST() {
-  const session = await auth();
-  if (!session?.user?.email) {
-    return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+export async function POST(req: NextRequest) {
+  const userEmail = await resolveApiUserEmail(req);
+  if (!userEmail) {
+    return unauthorizedResponse();
   }
 
-  await disconnectGmail(session.user.email);
+  await disconnectGmail(userEmail);
 
   return NextResponse.json({
     success: true,

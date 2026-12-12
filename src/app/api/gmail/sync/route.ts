@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/auth";
+import { resolveApiUserEmail, unauthorizedResponse } from "@/lib/api-auth";
 import { scanUserGmail } from "@/services/gmail.service";
 
 export async function POST(request: NextRequest) {
-  const session = await auth();
-  if (!session?.user?.email) {
-    return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+  const userEmail = await resolveApiUserEmail(request);
+  if (!userEmail) {
+    return unauthorizedResponse();
   }
 
   let maxResults = 50;
@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
     // no body passed, use default
   }
 
-  const result = await scanUserGmail(session.user.email, { maxResults });
+  const result = await scanUserGmail(userEmail, { maxResults });
 
   if (!result.success) {
     return NextResponse.json(

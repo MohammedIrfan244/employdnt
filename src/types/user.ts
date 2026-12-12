@@ -4,8 +4,8 @@ export interface IUser {
   _id?: Types.ObjectId | string;
   name?: string;
   email: string;
+  passwordHash?: string;
   image?: string;
-  googleId?: string;
   defaultFollowUpDays?: number;
 
   // Profile fields (Module 6)

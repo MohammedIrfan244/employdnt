@@ -1,19 +1,19 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
+import { resolveApiUserEmail, unauthorizedResponse } from "@/lib/api-auth";
 import { dismissDetectedEmail } from "@/services/gmail.service";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
 }
 
-export async function POST(_request: Request, { params }: RouteParams) {
-  const session = await auth();
-  if (!session?.user?.email) {
-    return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+export async function POST(request: Request, { params }: RouteParams) {
+  const userEmail = await resolveApiUserEmail(request);
+  if (!userEmail) {
+    return unauthorizedResponse();
   }
 
   const { id } = await params;
-  const result = await dismissDetectedEmail(id, session.user.email);
+  const result = await dismissDetectedEmail(id, userEmail);
 
   if (!result) {
     return NextResponse.json({ success: false, error: "Email record not found" }, { status: 404 });

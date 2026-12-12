@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { signIn } from "next-auth/react";
 import Card from "@/components/ui/card";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
@@ -135,10 +134,6 @@ export default function SettingsView() {
     } finally {
       setSyncing(false);
     }
-  };
-
-  const handleConnectGmail = () => {
-    signIn("google-gmail", { callbackUrl: "/settings" });
   };
 
   const handleDisconnectConfirm = async () => {
@@ -381,14 +376,10 @@ export default function SettingsView() {
             )}
           </div>
         ) : (
-          <div className="space-y-3 py-2">
+          <div className="space-y-2 py-2">
             <p className="text-xs text-[var(--muted)] leading-relaxed">
-              Connect your Gmail account to automatically identify recruiter emails, schedule interview updates, and log application responses into your timeline.
+              Google OAuth has been removed. This workspace uses local email &amp; password authentication plus direct API key access for automated project management.
             </p>
-            <Button variant="primary" size="sm" onClick={handleConnectGmail} className="text-xs">
-              <Mail className="w-3.5 h-3.5 mr-1.5" />
-              <span>Connect Google Account</span>
-            </Button>
           </div>
         )}
       </Card>

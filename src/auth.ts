@@ -1,60 +1,70 @@
 import NextAuth from "next-auth";
-import Google from "next-auth/providers/google";
-import { syncUserOnLogin } from "@/services/user.service";
+import Credentials from "next-auth/providers/credentials";
+import { connectDB } from "@/lib/mongodb";
+import { User } from "@/models/user.model";
+import { verifyPassword } from "@/lib/password";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  trustHost: true,
+  session: {
+    strategy: "jwt",
+  },
   providers: [
-    // 1. Standard Google Sign-In (basic profile only, never blocked by restricted scope checks)
-    Google({
-      id: "google",
-      name: "Google",
-      clientId: process.env.AUTH_GOOGLE_ID,
-      clientSecret: process.env.AUTH_GOOGLE_SECRET,
-    }),
-    // 2. Dedicated Gmail connection provider (requests gmail.readonly + offline refresh token)
-    Google({
-      id: "google-gmail",
-      name: "Google Gmail",
-      clientId: process.env.AUTH_GOOGLE_ID,
-      clientSecret: process.env.AUTH_GOOGLE_SECRET,
-      authorization: {
-        params: {
-          scope:
-            "openid email profile https://www.googleapis.com/auth/gmail.readonly",
-          access_type: "offline",
-          prompt: "consent",
-        },
+    Credentials({
+      id: "credentials",
+      name: "Email & Password",
+      credentials: {
+        email: { label: "Email", type: "email" },
+        password: { label: "Password", type: "password" },
+      },
+      async authorize(credentials) {
+        const email =
+          typeof credentials?.email === "string"
+            ? credentials.email.toLowerCase().trim()
+            : "";
+        const password =
+          typeof credentials?.password === "string" ? credentials.password : "";
+
+        if (!email || !password) {
+          return null;
+        }
+
+        await connectDB();
+        const user = await User.findOne({ email }).select("+passwordHash");
+        if (!user || !user.passwordHash) {
+          return null;
+        }
+
+        const isValid = verifyPassword(password, user.passwordHash);
+        if (!isValid) {
+          return null;
+        }
+
+        return {
+          id: user._id.toString(),
+          email: user.email,
+          name: user.name || user.email.split("@")[0],
+          image: user.image || null,
+        };
       },
     }),
   ],
   callbacks: {
-    async session({ session, token }) {
-      if (token?.sub && session.user) {
-        session.user.id = token.sub;
-      }
-      return session;
-    },
-    async jwt({ token, account }) {
-      if (account && token.email) {
-        token.accessToken = account.access_token;
-
-        // Persist user and tokens to MongoDB
-        try {
-          await syncUserOnLogin({
-            email: token.email,
-            name: token.name,
-            image: token.picture,
-            googleId: account.providerAccountId,
-            accessToken: account.access_token,
-            refreshToken: account.refresh_token,
-            expiresAt: account.expires_at,
-            scope: account.scope,
-          });
-        } catch {
-          // silent failure during session initialization
-        }
+    async jwt({ token, user }) {
+      if (user) {
+        token.sub = user.id;
+        token.email = user.email;
+        token.name = user.name;
       }
       return token;
+    },
+    async session({ session, token }) {
+      if (session.user) {
+        if (token?.sub) session.user.id = token.sub;
+        if (token?.email) session.user.email = token.email;
+        if (token?.name) session.user.name = token.name;
+      }
+      return session;
     },
   },
   pages: {

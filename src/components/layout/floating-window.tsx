@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { signIn } from "next-auth/react";
 import Button from "@/components/ui/button";
 import Badge from "@/components/ui/badge";
 import { IDetectedEmail } from "@/types/detected-email";
@@ -151,13 +150,6 @@ export default function FloatingWindow({ onOpenQuickAdd }: FloatingWindowProps) 
     }
   };
 
-  // Connect Gmail
-  const handleConnectGmail = () => {
-    signIn("google-gmail", {
-      callbackUrl: typeof window !== "undefined" ? window.location.pathname : "/today",
-    });
-  };
-
   const pendingCount = activeTab === "pending" ? emails.length : undefined;
 
   // Render Category Badge
@@ -285,33 +277,46 @@ export default function FloatingWindow({ onOpenQuickAdd }: FloatingWindowProps) 
                   <p className="text-xs text-[var(--muted)]">Loading signals...</p>
                 </div>
               ) : !status?.connected ? (
-                /* Disconnected / Connect Prompt */
+                /* Local Email/Password Mode */
                 <div className="flex-1 flex flex-col items-center justify-center p-6 text-center space-y-4">
                   <div className="w-12 h-12 rounded-2xl bg-[var(--surface-hover)] border border-[var(--border)] flex items-center justify-center text-[var(--accent-text)] shadow-inner">
-                    <Mail className="w-6 h-6" />
+                    <Sparkles className="w-6 h-6" />
                   </div>
                   <div className="space-y-1.5">
                     <p className="text-sm font-semibold text-[var(--foreground)]">
-                      Connect Gmail
+                      Local CRM &amp; Job Assistant
                     </p>
                     <p className="text-xs text-[var(--muted)] leading-relaxed max-w-[240px]">
-                      Detect interviews, offers, and recruiter responses automatically.
+                      Google OAuth is disabled in local email/password mode. Use quick actions or API automation to log updates.
                     </p>
                   </div>
 
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={handleConnectGmail}
-                    className="w-full text-xs font-semibold py-2 shadow-sm flex items-center justify-center gap-1.5"
-                  >
-                    <Mail className="w-3.5 h-3.5" />
-                    <span>Connect Google Account</span>
-                  </Button>
+                  {onOpenQuickAdd && (
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={onOpenQuickAdd}
+                      className="w-full text-xs font-semibold py-2 shadow-sm flex items-center justify-center gap-1.5"
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>Quick Log Application</span>
+                    </Button>
+                  )}
+
+                  <Link href="/freelance" className="w-full">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="w-full text-xs font-semibold py-2 flex items-center justify-center gap-1.5"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>Open Freelance CRM</span>
+                    </Button>
+                  </Link>
 
                   <div className="pt-2 flex items-center gap-1.5 text-[10px] text-[var(--muted)]">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                    <span>Read-only • No emails sent • Full privacy</span>
+                    <span>Local MongoDB • Direct API enabled</span>
                   </div>
                 </div>
               ) : (

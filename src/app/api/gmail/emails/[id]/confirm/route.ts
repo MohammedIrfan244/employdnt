@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/auth";
+import { resolveApiUserEmail, unauthorizedResponse } from "@/lib/api-auth";
 import { confirmEmailMatch } from "@/services/gmail.service";
 
 interface RouteParams {
@@ -7,16 +7,16 @@ interface RouteParams {
 }
 
 export async function POST(request: NextRequest, { params }: RouteParams) {
-  const session = await auth();
-  if (!session?.user?.email) {
-    return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+  const userEmail = await resolveApiUserEmail(request);
+  if (!userEmail) {
+    return unauthorizedResponse();
   }
 
   const { id } = await params;
   const body = await request.json().catch(() => ({}));
   const { applySuggestedStatus, applicationId } = body;
 
-  const result = await confirmEmailMatch(id, session.user.email, {
+  const result = await confirmEmailMatch(id, userEmail, {
     applySuggestedStatus: Boolean(applySuggestedStatus),
     applicationId,
   });

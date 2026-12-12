@@ -1,56 +1,36 @@
 import { connectDB } from "@/lib/mongodb";
 import { User } from "@/models/user.model";
 import { IUser } from "@/types/user";
+import { hashPassword } from "@/lib/password";
 
-export interface SyncUserParams {
+export interface RegisterUserParams {
   email: string;
-  name?: string | null;
-  image?: string | null;
-  googleId?: string | null;
-  accessToken?: string | null;
-  refreshToken?: string | null;
-  expiresAt?: number | null; // seconds timestamp from OAuth
-  scope?: string | null;
+  password: string;
+  name?: string;
 }
 
 /**
- * Upserts user profile on authentication and updates Gmail tokens if granted.
+ * Registers a new user with email and hashed password.
  */
-export async function syncUserOnLogin(params: SyncUserParams): Promise<IUser | null> {
+export async function registerUser(params: RegisterUserParams): Promise<IUser> {
   await connectDB();
 
   const email = params.email.toLowerCase().trim();
-  const existingUser = await User.findOne({ email });
-
-  const hasGmailScope = Boolean(params.scope && params.scope.includes("gmail.readonly"));
-
-  const updateData: Partial<IUser> = {
-    name: params.name || existingUser?.name || "",
-    image: params.image || existingUser?.image || "",
-    googleId: params.googleId || existingUser?.googleId,
-  };
-
-  if (hasGmailScope) {
-    updateData.gmailConnected = true;
-    updateData.gmailEmail = email;
-    if (params.accessToken) {
-      updateData.gmailAccessToken = params.accessToken;
-    }
-    if (params.refreshToken) {
-      updateData.gmailRefreshToken = params.refreshToken;
-    }
-    if (params.expiresAt) {
-      updateData.gmailTokenExpiresAt = params.expiresAt * 1000;
-    }
+  const existing = await User.findOne({ email }).lean();
+  if (existing) {
+    throw new Error("An account with this email already exists");
   }
 
-  const updatedUser = await User.findOneAndUpdate(
-    { email },
-    { $set: updateData },
-    { upsert: true, new: true, runValidators: true }
-  ).lean();
+  const passwordHash = hashPassword(params.password);
+  const created = await User.create({
+    email,
+    name: params.name?.trim() || email.split("@")[0],
+    passwordHash,
+  });
 
-  return updatedUser ? JSON.parse(JSON.stringify(updatedUser)) : null;
+  const plain = created.toObject();
+  delete (plain as Partial<IUser>).passwordHash;
+  return JSON.parse(JSON.stringify(plain));
 }
 
 /**
@@ -60,6 +40,15 @@ export async function getUserByEmail(email: string): Promise<IUser | null> {
   await connectDB();
   const user = await User.findOne({ email: email.toLowerCase().trim() }).lean();
   return user ? JSON.parse(JSON.stringify(user)) : null;
+}
+
+/**
+ * Returns the first registered user's email (used when an API key request omits x-user-email).
+ */
+export async function getPrimaryUserEmail(): Promise<string | null> {
+  await connectDB();
+  const user = await User.findOne({}, { email: 1 }).sort({ createdAt: 1 }).lean();
+  return user?.email || null;
 }
 
 /**
@@ -82,7 +71,7 @@ export async function disconnectGmail(email: string): Promise<boolean> {
 }
 
 /**
- * Retrieves a valid Gmail access token for the user, automatically refreshing it if expired.
+ * Retrieves a valid Gmail access token if stored on the user record.
  */
 export async function getValidGmailAccessToken(email: string): Promise<string | null> {
   await connectDB();
@@ -93,42 +82,12 @@ export async function getValidGmailAccessToken(email: string): Promise<string | 
 
   const now = Date.now();
   const isExpiringSoon = user.gmailTokenExpiresAt
-    ? user.gmailTokenExpiresAt - now < 5 * 60 * 1000 // less than 5 minutes left
+    ? user.gmailTokenExpiresAt - now < 5 * 60 * 1000
     : true;
 
-  // If token is still fresh, return it
   if (user.gmailAccessToken && !isExpiringSoon) {
     return user.gmailAccessToken;
   }
 
-  // If expired or missing, attempt refresh using refresh_token
-  if (!user.gmailRefreshToken) {
-    return null;
-  }
-
-  try {
-    const res = await fetch("https://oauth2.googleapis.com/token", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        client_id: process.env.AUTH_GOOGLE_ID || "",
-        client_secret: process.env.AUTH_GOOGLE_SECRET || "",
-        grant_type: "refresh_token",
-        refresh_token: user.gmailRefreshToken,
-      }),
-    });
-
-    const data = await res.json();
-    if (!res.ok || !data.access_token) {
-      return null;
-    }
-
-    user.gmailAccessToken = data.access_token;
-    user.gmailTokenExpiresAt = now + (data.expires_in || 3600) * 1000;
-    await user.save();
-
-    return user.gmailAccessToken || null;
-  } catch {
-    return null;
-  }
+  return null;
 }
