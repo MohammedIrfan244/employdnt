@@ -117,6 +117,8 @@ const FreelanceClientSchema = new Schema<IFreelanceClient>(
       productionUrl: { type: String, trim: true },
       deploymentDate: { type: String, trim: true },
       handoverNotes: { type: String, trim: true },
+      handoverDocUrl: { type: String, trim: true },
+      handoverDocFileName: { type: String, trim: true },
       handoverData: { type: Schema.Types.Mixed },
     },
     postLaunch: {

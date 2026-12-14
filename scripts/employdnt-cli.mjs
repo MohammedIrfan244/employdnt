@@ -145,20 +145,25 @@ function buildClientUpdatePayload(flags) {
   if (flags.mobile) payload.mobile = flags.mobile;
   if (flags.website) payload.website = flags.website;
   if (flags.location) payload.location = flags.location;
+  if (flags["outreach-date"]) payload.outreachDate = flags["outreach-date"];
+  if (flags.source) payload.leadSource = flags.source;
 
-  if (flags.requirements || flags.budget) {
+  if (flags.requirements || flags.budget || flags["scope-doc-url"] || flags["scope-doc-name"]) {
     payload.scoping = {
       ...(payload.scoping || {}),
       ...(flags.requirements ? { requirementsSummary: flags.requirements } : {}),
       ...(flags.budget ? { budgetEstimate: Number(flags.budget) } : {}),
+      ...(flags["scope-doc-url"] ? { scopeDocUrl: flags["scope-doc-url"] } : {}),
+      ...(flags["scope-doc-name"] ? { scopeDocFileName: flags["scope-doc-name"] } : {}),
     };
   }
-  if (flags.agreed || flags["signed-date"] || flags["functional-req"]) {
+  if (flags.agreed || flags["signed-date"] || flags["functional-req"] || flags["contract-doc-url"]) {
     payload.contract = {
       ...(payload.contract || {}),
       ...(flags.agreed ? { agreedAmount: Number(flags.agreed) } : {}),
       ...(flags["signed-date"] ? { signedDate: flags["signed-date"] } : {}),
       ...(flags["functional-req"] ? { functionalRequirements: flags["functional-req"] } : {}),
+      ...(flags["contract-doc-url"] ? { contractDocUrl: flags["contract-doc-url"] } : {}),
     };
   }
   if (flags.repo || flags.staging || flags["dev-notes"]) {
@@ -177,12 +182,20 @@ function buildClientUpdatePayload(flags) {
       ...(flags.bugs ? { bugLog: flags.bugs } : {}),
     };
   }
-  if (flags.prod || flags["deploy-date"] || flags.handover) {
+  if (
+    flags.prod ||
+    flags["deploy-date"] ||
+    flags.handover ||
+    flags["handover-doc-url"] ||
+    flags["handover-doc-name"]
+  ) {
     payload.launch = {
       ...(payload.launch || {}),
       ...(flags.prod ? { productionUrl: flags.prod } : {}),
       ...(flags["deploy-date"] ? { deploymentDate: flags["deploy-date"] } : {}),
       ...(flags.handover ? { handoverNotes: flags.handover } : {}),
+      ...(flags["handover-doc-url"] ? { handoverDocUrl: flags["handover-doc-url"] } : {}),
+      ...(flags["handover-doc-name"] ? { handoverDocFileName: flags["handover-doc-name"] } : {}),
     };
   }
   if (flags["support-months"] || flags["support-end"] || flags.maintenance) {
@@ -194,6 +207,63 @@ function buildClientUpdatePayload(flags) {
     };
   }
   return payload;
+}
+
+async function uploadLocalFile(filePath, userEmail, serverUp) {
+  const absPath = path.resolve(filePath);
+  if (!fs.existsSync(absPath)) {
+    throw new Error(`File not found: ${absPath}`);
+  }
+  const buffer = fs.readFileSync(absPath);
+  const fileName = path.basename(absPath);
+  const ext = path.extname(fileName).toLowerCase();
+  const mime = ext === ".pdf" ? "application/pdf" : "application/octet-stream";
+
+  if (serverUp) {
+    const formData = new FormData();
+    formData.append("file", new Blob([buffer], { type: mime }), fileName);
+    const headers = {};
+    if (API_KEY) headers["x-api-key"] = API_KEY;
+    if (userEmail) headers["x-user-email"] = userEmail;
+    const res = await fetch(`${BASE_URL}/api/upload`, {
+      method: "POST",
+      headers,
+      body: formData,
+    });
+    const json = await res.json();
+    if (!res.ok || !json.success) {
+      throw new Error(json.error || `Upload failed with HTTP ${res.status}`);
+    }
+    return { url: json.url, fileName: json.fileName || fileName };
+  }
+
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = process.env.CLOUDINARY_API_KEY;
+  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  const folder = process.env.CLOUDINARY_FOLDER;
+  if (cloudName && apiKey && apiSecret && folder) {
+    const timestamp = Math.floor(Date.now() / 1000);
+    const signaturePayload = `folder=${folder}&timestamp=${timestamp}${apiSecret}`;
+    const signature = crypto.createHash("sha1").update(signaturePayload).digest("hex");
+    const uploadData = new FormData();
+    uploadData.append("file", new Blob([buffer], { type: mime }), fileName);
+    uploadData.append("api_key", apiKey);
+    uploadData.append("timestamp", String(timestamp));
+    uploadData.append("folder", folder);
+    uploadData.append("signature", signature);
+    const cloudRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`, {
+      method: "POST",
+      body: uploadData,
+    });
+    const cloudJson = await cloudRes.json();
+    if (!cloudRes.ok) {
+      throw new Error(cloudJson.error?.message || "Cloudinary upload failed");
+    }
+    return { url: cloudJson.secure_url || cloudJson.url, fileName };
+  }
+
+  const dataUri = `data:${mime};base64,${buffer.toString("base64")}`;
+  return { url: dataUri, fileName };
 }
 
 function printHelp() {
@@ -466,6 +536,44 @@ async function main() {
       const days = Number(flags.days || 7);
       const res = await apiRequest("POST", `/api/freelance/clients/${arg1}/snooze`, { days }, userEmail);
       console.log(JSON.stringify(res, null, 2));
+      return;
+    }
+
+    if (action === "upload-doc" && arg1) {
+      const filePath = flags.file;
+      const docType = String(flags.type || "handover").toLowerCase();
+      if (!filePath) {
+        console.error("--file <path> is required.");
+        process.exit(1);
+      }
+      const { url, fileName } = await uploadLocalFile(filePath, userEmail, serverUp);
+      const patchPayload =
+        docType === "scope"
+          ? { scoping: { scopeDocUrl: url, scopeDocFileName: fileName } }
+          : docType === "contract"
+            ? { contract: { contractDocUrl: url } }
+            : { launch: { handoverDocUrl: url, handoverDocFileName: fileName } };
+
+      if (serverUp) {
+        const res = await apiRequest("PATCH", `/api/freelance/clients/${arg1}`, patchPayload, userEmail);
+        console.log(JSON.stringify({ ...res, uploaded: { docType, url, fileName } }, null, 2));
+        return;
+      }
+      const updated = await withDb(async (db, mongoose) => {
+        const email = await resolveDirectUserEmail(db, userEmail);
+        const oid = new mongoose.Types.ObjectId(arg1);
+        const existing = await db.collection("freelanceclients").findOne({ _id: oid, userEmail: email });
+        if (!existing) throw new Error("Client not found");
+        const key = Object.keys(patchPayload)[0];
+        const merged = { ...(existing[key] || {}), ...patchPayload[key] };
+        await db
+          .collection("freelanceclients")
+          .updateOne({ _id: oid, userEmail: email }, { $set: { [key]: merged, updatedAt: new Date() } });
+        return db.collection("freelanceclients").findOne({ _id: oid, userEmail: email });
+      });
+      console.log(
+        JSON.stringify({ success: true, mode: "direct-db", uploaded: { docType, url, fileName }, data: updated }, null, 2)
+      );
       return;
     }
 

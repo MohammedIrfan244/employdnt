@@ -118,6 +118,8 @@ export interface IStageLaunch {
   productionUrl?: string;
   deploymentDate?: string;
   handoverNotes?: string;
+  handoverDocUrl?: string;
+  handoverDocFileName?: string;
   handoverData?: IHandoverDocumentData;
 }
 

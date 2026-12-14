@@ -102,6 +102,9 @@ export default function ClientDetailView({ clientId }: ClientDetailViewProps) {
   const [productionUrl, setProductionUrl] = useState("");
   const [deploymentDate, setDeploymentDate] = useState("");
   const [handoverNotes, setHandoverNotes] = useState("");
+  const [handoverDocUrl, setHandoverDocUrl] = useState("");
+  const [handoverDocFileName, setHandoverDocFileName] = useState("");
+  const [uploadingHandover, setUploadingHandover] = useState(false);
   const [handoverData, setHandoverData] = useState<IHandoverDocumentData | undefined>();
 
   // Post-Launch fields
@@ -170,6 +173,8 @@ export default function ClientDetailView({ clientId }: ClientDetailViewProps) {
         setProductionUrl(c.launch?.productionUrl || "");
         setDeploymentDate(c.launch?.deploymentDate || "");
         setHandoverNotes(c.launch?.handoverNotes || "");
+        setHandoverDocUrl(c.launch?.handoverDocUrl || "");
+        setHandoverDocFileName(c.launch?.handoverDocFileName || "");
         setHandoverData(c.launch?.handoverData);
 
         // Post-Launch
@@ -220,6 +225,54 @@ export default function ClientDetailView({ clientId }: ClientDetailViewProps) {
       setSaveNotice("Network error during document upload");
     } finally {
       setUploadingSow(false);
+      e.target.value = "";
+      setTimeout(() => setSaveNotice(null), 3500);
+    }
+  };
+
+  const handleHandoverFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingHandover(true);
+    setSaveNotice(null);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+
+      const json = await res.json();
+      if (json.success && json.url) {
+        const nextUrl = json.url;
+        const nextName = json.fileName || file.name;
+        setHandoverDocUrl(nextUrl);
+        setHandoverDocFileName(nextName);
+        await fetch(`/api/freelance/clients/${clientId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            launch: {
+              productionUrl,
+              deploymentDate,
+              handoverNotes,
+              handoverDocUrl: nextUrl,
+              handoverDocFileName: nextName,
+              handoverData,
+            },
+          }),
+        });
+        setSaveNotice("Handover PDF uploaded and saved");
+      } else {
+        setSaveNotice(json.error || "Failed to upload handover PDF");
+      }
+    } catch {
+      setSaveNotice("Network error during handover upload");
+    } finally {
+      setUploadingHandover(false);
       e.target.value = "";
       setTimeout(() => setSaveNotice(null), 3500);
     }
@@ -369,6 +422,8 @@ export default function ClientDetailView({ clientId }: ClientDetailViewProps) {
         productionUrl,
         deploymentDate,
         handoverNotes,
+        handoverDocUrl,
+        handoverDocFileName,
         handoverData,
       },
       postLaunch: {
@@ -1309,6 +1364,97 @@ export default function ClientDetailView({ clientId }: ClientDetailViewProps) {
                       </Button>
                     </div>
                   )}
+
+                  {/* Uploaded Client Handover PDF */}
+                  <div className="pt-2 border-t border-[var(--border)] space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-bold text-zinc-300 flex items-center gap-1.5">
+                        <FileUp className="w-3.5 h-3.5 text-emerald-400" />
+                        Client Handover PDF
+                      </span>
+                      {handoverDocUrl && (
+                        <Badge variant="offer" className="text-[10px]">
+                          Attached PDF
+                        </Badge>
+                      )}
+                    </div>
+
+                    {handoverDocUrl ? (
+                      <div className="p-3 bg-[var(--surface)] border border-emerald-500/20 rounded-xl space-y-2 text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <FileUp className="w-4 h-4 text-emerald-400 shrink-0" />
+                            <span className="font-medium text-[var(--foreground)] truncate">
+                              {handoverDocFileName || "Project-Handover.pdf"}
+                            </span>
+                          </div>
+                          <a
+                            href={handoverDocUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            download={handoverDocFileName || "Project-Handover.pdf"}
+                            className="text-xs font-semibold text-emerald-400 hover:underline flex items-center gap-1 shrink-0"
+                          >
+                            <Download className="w-3.5 h-3.5" /> View / Download PDF
+                          </a>
+                        </div>
+
+                        <div className="flex items-center justify-between pt-2 border-t border-[var(--border)] text-[11px]">
+                          <label className="text-[var(--muted)] hover:text-white cursor-pointer underline">
+                            {uploadingHandover ? "Uploading..." : "Replace PDF"}
+                            <input
+                              type="file"
+                              accept=".pdf,application/pdf"
+                              className="hidden"
+                              onChange={handleHandoverFileUpload}
+                              disabled={uploadingHandover}
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              setHandoverDocUrl("");
+                              setHandoverDocFileName("");
+                              await fetch(`/api/freelance/clients/${clientId}`, {
+                                method: "PATCH",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({
+                                  launch: {
+                                    productionUrl,
+                                    deploymentDate,
+                                    handoverNotes,
+                                    handoverDocUrl: "",
+                                    handoverDocFileName: "",
+                                    handoverData,
+                                  },
+                                }),
+                              });
+                            }}
+                            className="text-red-400 hover:underline cursor-pointer"
+                          >
+                            Remove PDF
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <label className="flex flex-col items-center justify-center p-3 border border-dashed border-zinc-700 hover:border-emerald-500/50 rounded-lg cursor-pointer bg-zinc-900/30 hover:bg-zinc-900/60 transition-colors">
+                        <Upload className="w-4 h-4 text-emerald-400 mb-1" />
+                        <span className="text-xs text-zinc-300 font-medium">
+                          {uploadingHandover ? "Uploading PDF..." : "Upload Handover PDF"}
+                        </span>
+                        <span className="text-[10px] text-[var(--muted)]">
+                          Select PDF from computer (stored on Cloudinary)
+                        </span>
+                        <input
+                          type="file"
+                          accept=".pdf,application/pdf"
+                          className="hidden"
+                          onChange={handleHandoverFileUpload}
+                          disabled={uploadingHandover}
+                        />
+                      </label>
+                    )}
+                  </div>
                 </div>
               </Card>
             )}
