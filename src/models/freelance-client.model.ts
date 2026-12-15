@@ -93,6 +93,12 @@ const FreelanceClientSchema = new Schema<IFreelanceClient>(
       scopeDocUrl: { type: String, trim: true },
       scopeDocFileName: { type: String, trim: true },
       sowData: { type: Schema.Types.Mixed },
+      selectedServices: { type: Schema.Types.Mixed },
+      paymentPlan: { type: String, trim: true },
+      paymentChannel: { type: String, trim: true },
+      upiId: { type: String, trim: true },
+      upiMobile: { type: String, trim: true },
+      durationWeeks: { type: Number },
       budgetEstimate: { type: Number },
       currency: { type: String, default: "INR" },
     },
@@ -101,6 +107,10 @@ const FreelanceClientSchema = new Schema<IFreelanceClient>(
       contractData: { type: Schema.Types.Mixed },
       agreedAmount: { type: Number },
       currency: { type: String, default: "INR" },
+      paymentPlan: { type: String, trim: true },
+      paymentChannel: { type: String, trim: true },
+      upiId: { type: String, trim: true },
+      upiMobile: { type: String, trim: true },
       functionalRequirements: { type: String, trim: true },
       signedDate: { type: String, trim: true },
     },
@@ -127,6 +137,7 @@ const FreelanceClientSchema = new Schema<IFreelanceClient>(
       supportEndDate: { type: String, trim: true },
       maintenanceNotes: { type: String, trim: true },
     },
+    bills: { type: [Schema.Types.Mixed], default: [] },
 
     stageHistory: [
       {

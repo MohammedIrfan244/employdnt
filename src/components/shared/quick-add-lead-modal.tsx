@@ -21,7 +21,15 @@ import {
   Loader2,
 } from "lucide-react";
 import { useClientDate } from "@/hooks/use-client-date";
-import { LeadSource, IClientDuplicateMatch } from "@/types/freelance-client";
+import {
+  LeadSource,
+  IClientDuplicateMatch,
+  ISelectedCatalogueService,
+  PaymentChannel,
+  PaymentPlanType,
+} from "@/types/freelance-client";
+import CatalogueProjectSelector from "@/components/freelance/catalogue-project-selector";
+import { formatPaymentTerms } from "@/lib/service-catalogue";
 
 interface QuickAddLeadModalProps {
   isOpen: boolean;
@@ -58,6 +66,12 @@ export default function QuickAddLeadModal({
   const [outreachDate, setOutreachDate] = useState("");
   const [stageDueDate, setStageDueDate] = useState("");
   const [initialNotes, setInitialNotes] = useState("");
+  const [showCataloguePicker, setShowCataloguePicker] = useState(false);
+  const [selectedServices, setSelectedServices] = useState<ISelectedCatalogueService[]>([]);
+  const [paymentPlan, setPaymentPlan] = useState<PaymentPlanType>("Regular");
+  const [paymentChannel, setPaymentChannel] = useState<PaymentChannel>("UPI");
+  const [upiId, setUpiId] = useState("");
+  const [upiMobile, setUpiMobile] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -134,6 +148,67 @@ export default function QuickAddLeadModal({
     setError(null);
 
     const submissionDate = outreachDate || todayString || "";
+    const totalPrice = selectedServices.reduce((sum, s) => sum + (Number(s.priceInr) || 0), 0);
+    const totalWeeks = selectedServices.reduce(
+      (max, s) => Math.max(max, Number(s.durationWeeks) || 1),
+      selectedServices.length > 0 ? 1 : 0
+    );
+
+    const scopingPayload =
+      selectedServices.length > 0
+        ? {
+            selectedServices,
+            paymentPlan,
+            paymentChannel,
+            upiId: paymentChannel === "UPI" ? upiId.trim() : undefined,
+            upiMobile: paymentChannel === "UPI" ? upiMobile.trim() : undefined,
+            durationWeeks: totalWeeks,
+            budgetEstimate: totalPrice,
+            currency: "INR",
+            requirementsSummary: selectedServices
+              .map(
+                (s) =>
+                  `${s.name} (₹${s.priceInr.toLocaleString("en-IN")}, ${s.durationWeeks}w): ${[
+                    ...s.selectedCoreFeatures,
+                    ...s.selectedAdvancedFeatures,
+                  ].join(", ")}`
+              )
+              .join("\n"),
+            sowData: {
+              developerName: "Mohammed Irfan",
+              clientName: contactName,
+              companyName,
+              projectTitle: `${companyName} — ${selectedServices.map((s) => s.name).join(" + ")}`,
+              effectiveDate: submissionDate,
+              projectOverview: selectedServices.map((s) => s.name).join(" + "),
+              coreDeliverables: selectedServices.flatMap((s) => [
+                ...s.selectedCoreFeatures.map((f) => `${s.name}: ${f}`),
+                ...s.selectedAdvancedFeatures.map((f) => `${s.name} (Add-on): ${f}`),
+              ]),
+              outOfScope: [
+                "Third-party domain, hosting, or paid API subscriptions",
+                "Features not listed in the selected package scope",
+              ],
+              estimatedBudget: totalPrice,
+              currency: "INR",
+              timelineWeeks: totalWeeks,
+              paymentTerms: formatPaymentTerms({
+                plan: paymentPlan,
+                totalAmount: totalPrice,
+                durationWeeks: totalWeeks,
+                channel: paymentChannel,
+                upiId: upiId.trim(),
+                upiMobile: upiMobile.trim(),
+              }),
+              selectedServices,
+              paymentPlan,
+              paymentChannel,
+              upiId: paymentChannel === "UPI" ? upiId.trim() : undefined,
+              upiMobile: paymentChannel === "UPI" ? upiMobile.trim() : undefined,
+              generatedAt: new Date().toISOString(),
+            },
+          }
+        : undefined;
 
     try {
       const res = await fetch("/api/freelance/clients", {
@@ -151,6 +226,7 @@ export default function QuickAddLeadModal({
           outreachDate: submissionDate,
           stageDueDate: stageDueDate || undefined,
           initialNotes,
+          ...(scopingPayload ? { scoping: scopingPayload } : {}),
         }),
       });
 
@@ -168,6 +244,8 @@ export default function QuickAddLeadModal({
       setWebsite("");
       setInitialNotes("");
       setStageDueDate("");
+      setSelectedServices([]);
+      setShowCataloguePicker(false);
       setDuplicates([]);
       setDismissedWarning(false);
       onSuccess();
@@ -435,6 +513,43 @@ export default function QuickAddLeadModal({
               onChange={(e) => setStageDueDate(e.target.value)}
               className="text-xs"
             />
+          </div>
+
+          {/* Optional Catalogue Package & Proposal Auto-Fill */}
+          <div className="border border-[var(--border)] rounded-xl overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setShowCataloguePicker((v) => !v)}
+              className="w-full px-3.5 py-2.5 bg-[var(--surface-hover)]/40 flex items-center justify-between text-xs font-semibold text-[var(--foreground)] cursor-pointer"
+            >
+              <span>
+                Select Software Package &amp; Payment Plan (Auto-fills Proposal)
+              </span>
+              <span className="text-[11px] text-emerald-400">
+                {selectedServices.length > 0
+                  ? `${selectedServices.length} selected`
+                  : showCataloguePicker
+                    ? "Hide"
+                    : "Choose"}
+              </span>
+            </button>
+            {showCataloguePicker && (
+              <div className="p-3 border-t border-[var(--border)]">
+                <CatalogueProjectSelector
+                  selectedServices={selectedServices}
+                  onChangeServices={setSelectedServices}
+                  paymentPlan={paymentPlan}
+                  onChangePaymentPlan={setPaymentPlan}
+                  paymentChannel={paymentChannel}
+                  onChangePaymentChannel={setPaymentChannel}
+                  upiId={upiId}
+                  onChangeUpiId={setUpiId}
+                  upiMobile={upiMobile}
+                  onChangeUpiMobile={setUpiMobile}
+                  compact
+                />
+              </div>
+            )}
           </div>
 
           {/* Initial Notes */}

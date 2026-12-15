@@ -174,7 +174,19 @@ export default function FreelanceDashboardView({
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/freelance/catalogue">
+            <Button variant="secondary" size="sm" className="text-xs flex items-center gap-1.5">
+              <Briefcase className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Catalogue</span>
+            </Button>
+          </Link>
+          <Link href="/freelance/billing">
+            <Button variant="secondary" size="sm" className="text-xs flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-amber-400" />
+              <span>Billing</span>
+            </Button>
+          </Link>
           <Link href="/freelance/email-studio">
             <Button variant="secondary" size="sm" className="text-xs flex items-center gap-1.5">
               <Send className="w-3.5 h-3.5 text-[var(--accent-text)]" />

@@ -295,6 +295,42 @@ export default function DocumentViewerModal({
                   <h3 className="text-xs font-black uppercase tracking-wider text-zinc-900 border-b border-zinc-200 pb-1">
                     4. Investment, Timeline &amp; Payment Milestones
                   </h3>
+                  {(data as ISowDocumentData).selectedServices &&
+                    (data as ISowDocumentData).selectedServices!.length > 0 && (
+                      <div className="border border-zinc-200 rounded overflow-hidden text-xs">
+                        <table className="w-full text-left">
+                          <thead className="bg-zinc-100 border-b border-zinc-200 text-zinc-700 font-bold">
+                            <tr>
+                              <th className="p-2">Software / Module</th>
+                              <th className="p-2">Included Features</th>
+                              <th className="p-2">Duration</th>
+                              <th className="p-2 text-right">Price</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-zinc-200">
+                            {(data as ISowDocumentData).selectedServices!.map((svc) => (
+                              <tr key={svc.serviceId}>
+                                <td className="p-2 font-semibold text-zinc-900">
+                                  {svc.name}
+                                </td>
+                                <td className="p-2 text-zinc-700">
+                                  {[
+                                    ...svc.selectedCoreFeatures,
+                                    ...svc.selectedAdvancedFeatures.map((f) => `${f} (Add-on)`),
+                                  ].join(", ")}
+                                </td>
+                                <td className="p-2 text-zinc-700">
+                                  {svc.durationWeeks}w
+                                </td>
+                                <td className="p-2 text-right font-semibold text-zinc-900">
+                                  ₹{svc.priceInr.toLocaleString("en-IN")}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
                   <div className="grid grid-cols-2 gap-3 p-3 bg-zinc-50 border border-zinc-200 rounded text-xs">
                     <div>
                       <span className="text-zinc-500 font-semibold block">Total Estimated Fee:</span>
@@ -316,6 +352,19 @@ export default function DocumentViewerModal({
                     <span className="font-bold">Payment Schedule:</span>{" "}
                     {(data as ISowDocumentData).paymentTerms}
                   </p>
+                  {(data as ISowDocumentData).paymentChannel === "UPI" &&
+                    ((data as ISowDocumentData).upiId || (data as ISowDocumentData).upiMobile) && (
+                      <div className="p-2.5 bg-zinc-50 border border-zinc-200 rounded text-xs text-zinc-800">
+                        <span className="font-bold">UPI Payment Details:</span>{" "}
+                        {(data as ISowDocumentData).upiId && (
+                          <span>UPI ID: {(data as ISowDocumentData).upiId}</span>
+                        )}
+                        {(data as ISowDocumentData).upiId && (data as ISowDocumentData).upiMobile && " · "}
+                        {(data as ISowDocumentData).upiMobile && (
+                          <span>Mobile: {(data as ISowDocumentData).upiMobile}</span>
+                        )}
+                      </div>
+                    )}
                   {(data as ISowDocumentData).revisionPolicy && (
                     <p className="text-xs text-zinc-700">
                       <span className="font-bold">Revisions Policy:</span>{" "}

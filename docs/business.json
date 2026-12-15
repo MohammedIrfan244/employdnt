@@ -1,0 +1,635 @@
+{
+  "meta": {
+    "title": "Freelance Software Services Catalogue - Scope & Features",
+    "version": "1.0.0",
+    "catalogue_rule": "One entry per core functionality. Industry variations are stored as industry_tags / use cases, not separate entries.",
+    "disclaimer": "Compliance-related software (entries 9 and 10) supports recordkeeping and applicable workflows; it does not certify that a business is legally compliant.",
+    "schema": {
+      "id": "number, 1-20",
+      "slug": "string, url-safe key",
+      "name": "string",
+      "category": "string",
+      "description": "string",
+      "industry_tags": "string[]",
+      "user_roles": "string[]",
+      "pages_or_modules": "{ name, description }[]",
+      "features": "{ core: string[], advanced: string[] }",
+      "integrations": "string[]",
+      "deliverables": "string[]",
+      "optional_addons": "string[]",
+      "delivery_type": "custom_build | template_customization | integration_service | managed_service",
+      "pricing_model": "fixed_project | milestone | monthly_retainer | hourly | hybrid",
+      "complexity": "low | medium | high | very_high"
+    }
+  },
+  "services": [
+    {
+      "id": 1,
+      "slug": "website-development",
+      "name": "Website Development",
+      "category": "Web",
+      "description": "Static and dynamic websites that present a business, person or directory online.",
+      "industry_tags": ["business", "portfolio", "blog", "directory", "education", "healthcare", "real-estate", "restaurant", "multilingual"],
+      "user_roles": ["visitor", "admin/editor"],
+      "pages_or_modules": [
+        { "name": "Home / Landing page", "description": "Hero, value proposition, services preview, testimonials, call to action." },
+        { "name": "About", "description": "Company story, team, mission, certifications." },
+        { "name": "Services / Products", "description": "Listing and individual detail pages." },
+        { "name": "Portfolio / Gallery", "description": "Case studies, project images, filters." },
+        { "name": "Blog / News", "description": "Post list, post detail, categories, tags, search." },
+        { "name": "Contact", "description": "Form, map, phone, WhatsApp button, working hours." },
+        { "name": "FAQ", "description": "Accordion Q&A." },
+        { "name": "Legal pages", "description": "Privacy policy, terms, cookie notice." },
+        { "name": "404 / Error page", "description": "Custom not-found page." },
+        { "name": "Directory listing (optional)", "description": "Searchable entries with category filters and detail pages." }
+      ],
+      "features": {
+        "core": ["Responsive design", "Contact form with email notification", "SEO meta tags and sitemap", "Image optimization", "Social links and share buttons", "Google Maps embed", "Basic analytics setup"],
+        "advanced": ["Multilingual with language switcher", "Headless CMS or admin panel for content editing", "Blog with scheduling", "Newsletter signup", "Cookie consent banner", "Schema.org structured data", "Dark mode", "Accessibility (WCAG) pass"]
+      },
+      "integrations": ["Google Analytics", "Google Maps", "Mailchimp / Brevo", "WhatsApp click-to-chat", "reCAPTCHA"],
+      "deliverables": ["Source code", "Deployed site", "Content entry guide", "SEO checklist"],
+      "optional_addons": ["Copywriting", "Logo/branding", "Annual maintenance"],
+      "delivery_type": "custom_build",
+      "pricing_model": "fixed_project",
+      "complexity": "low"
+    },
+    {
+      "id": 2,
+      "slug": "ecommerce-marketplace",
+      "name": "E-commerce & Marketplace Systems",
+      "category": "Commerce",
+      "description": "Online stores, multi-vendor marketplaces and digital product stores with full purchase flow.",
+      "industry_tags": ["retail", "fashion", "grocery", "electronics", "digital-products", "subscription-box", "multi-vendor"],
+      "user_roles": ["guest", "customer", "vendor (marketplace)", "admin", "support staff"],
+      "pages_or_modules": [
+        { "name": "Home", "description": "Banners, featured categories, best sellers, offers." },
+        { "name": "Category / Product listing", "description": "Filters, sorting, pagination, search." },
+        { "name": "Product detail", "description": "Gallery, variants, price, stock status, reviews, related items." },
+        { "name": "Cart", "description": "Quantity edit, coupon, shipping estimate." },
+        { "name": "Wishlist", "description": "Save items, move to cart." },
+        { "name": "Checkout", "description": "Address, shipping method, payment, order summary." },
+        { "name": "Order confirmation & tracking", "description": "Status timeline, invoice download." },
+        { "name": "Customer account", "description": "Profile, addresses, order history, returns." },
+        { "name": "Login / Register / Password reset", "description": "Email/phone OTP, social login." },
+        { "name": "Admin dashboard", "description": "Products, orders, customers, coupons, reports, settings." },
+        { "name": "Vendor dashboard (marketplace)", "description": "Vendor products, orders, payouts, commission view." },
+        { "name": "Digital downloads (optional)", "description": "Secure download links, license keys." },
+        { "name": "Subscriptions (optional)", "description": "Plans, billing cycles, pause/cancel." }
+      ],
+      "features": {
+        "core": ["Product catalog with variants and stock", "Cart and checkout", "Online payments and COD", "Order management with status updates", "Coupons and discounts", "Shipping rules and tax settings", "Customer accounts", "Email order notifications"],
+        "advanced": ["Multi-vendor onboarding and commission engine", "Vendor payout management", "Product reviews and ratings", "Abandoned cart recovery", "Recurring subscription billing", "Returns and refund workflow", "Multi-currency", "Product import/export via CSV", "Recommendation engine", "SEO-friendly URLs and product schema"]
+      },
+      "integrations": ["Razorpay", "Stripe", "PayPal", "Shiprocket / Delhivery", "Twilio / MSG91 SMS", "WhatsApp Business API", "Tally / Zoho Books"],
+      "deliverables": ["Storefront", "Admin panel", "Payment gateway setup", "API documentation", "Deployment"],
+      "optional_addons": ["Mobile app", "Loyalty program", "Multi-warehouse", "Product photography"],
+      "delivery_type": "custom_build",
+      "pricing_model": "milestone",
+      "complexity": "high"
+    },
+    {
+      "id": 3,
+      "slug": "booking-reservation",
+      "name": "Booking & Reservation Systems",
+      "category": "Scheduling",
+      "description": "Appointment, table, room and service booking with availability management.",
+      "industry_tags": ["salon", "clinic", "restaurant", "hotel", "turf/sports", "consulting", "tutoring", "car-service"],
+      "user_roles": ["customer", "staff/provider", "admin"],
+      "pages_or_modules": [
+        { "name": "Service / Resource listing", "description": "Services, rooms, tables or providers with duration and price." },
+        { "name": "Availability calendar", "description": "Day/week view, time slots, blocked dates." },
+        { "name": "Booking form", "description": "Select slot, enter details, add-ons, pay deposit." },
+        { "name": "Booking confirmation", "description": "Reference number, calendar file, reminders." },
+        { "name": "My bookings", "description": "View, reschedule, cancel." },
+        { "name": "Staff schedule", "description": "Assigned bookings, working hours, leave." },
+        { "name": "Admin calendar", "description": "All bookings, manual booking, drag to reschedule." },
+        { "name": "Settings", "description": "Working hours, holidays, buffer time, cancellation policy." }
+      ],
+      "features": {
+        "core": ["Slot-based availability", "Double-booking prevention", "Email/SMS/WhatsApp confirmations and reminders", "Cancellation and rescheduling", "Admin manual booking", "Service duration and buffer rules"],
+        "advanced": ["Deposits and online prepayment", "Recurring appointments", "Multi-staff and multi-location", "Waitlist", "Capacity-based bookings (tables, rooms, groups)", "Google/Outlook calendar sync", "No-show tracking", "Dynamic or peak pricing", "Packages and memberships"]
+      },
+      "integrations": ["Google Calendar", "Razorpay / Stripe", "Twilio / MSG91", "WhatsApp Business API", "Zoom / Google Meet links"],
+      "deliverables": ["Booking widget or site", "Admin panel", "Notification templates", "Deployment"],
+      "optional_addons": ["Mobile app", "Embeddable widget for existing site", "Reports on utilization"],
+      "delivery_type": "custom_build",
+      "pricing_model": "fixed_project",
+      "complexity": "medium"
+    },
+    {
+      "id": 4,
+      "slug": "pos-billing",
+      "name": "POS & Billing Systems",
+      "category": "Sales",
+      "description": "Point of sale, invoicing and quotation software for retail and service counters.",
+      "industry_tags": ["restaurant", "textile", "grocery", "pharmacy", "salon", "hardware", "service-business"],
+      "user_roles": ["cashier", "manager", "admin", "accountant"],
+      "pages_or_modules": [
+        { "name": "POS screen", "description": "Product grid/search, barcode scan, cart, discount, hold/resume bill." },
+        { "name": "Payment screen", "description": "Cash, card, UPI, split payments, change calculation." },
+        { "name": "Receipt / Invoice", "description": "Thermal print, A4 invoice, PDF, WhatsApp/email share." },
+        { "name": "Quotations", "description": "Create, send, convert to invoice." },
+        { "name": "Sales history", "description": "Search, reprint, refunds, returns." },
+        { "name": "Customers", "description": "Customer list, credit balance, purchase history." },
+        { "name": "Products & pricing", "description": "Items, categories, tax rates, price lists." },
+        { "name": "Cash register", "description": "Open/close shift, cash in/out, day-end summary." },
+        { "name": "Reports", "description": "Daily sales, item-wise, tax, cashier-wise." },
+        { "name": "Table / KOT (restaurant variant)", "description": "Table map, kitchen order tickets, split bill." }
+      ],
+      "features": {
+        "core": ["Fast billing with barcode support", "Multiple payment modes", "Tax and discount handling", "Receipt printing", "Returns and refunds", "Daily sales report", "User roles and permissions"],
+        "advanced": ["Offline mode with sync", "Multi-store", "Customer credit (udhaar) ledger", "Loyalty points at checkout", "Kitchen display / KOT", "Weighing scale integration", "Hold and recall bills", "Cash drawer control", "Stock auto-deduction"]
+      },
+      "integrations": ["Thermal printers (ESC/POS)", "Barcode scanners", "Razorpay / PhonePe / Paytm", "Inventory module", "Accounting / Tally export", "WhatsApp invoice share"],
+      "deliverables": ["POS web/desktop app", "Printer setup", "User training notes", "Backup setup"],
+      "optional_addons": ["Android tablet POS", "Customer display", "GST invoice formats"],
+      "delivery_type": "custom_build",
+      "pricing_model": "milestone",
+      "complexity": "high"
+    },
+    {
+      "id": 5,
+      "slug": "inventory-warehouse",
+      "name": "Inventory & Warehouse Management",
+      "category": "Operations",
+      "description": "Stock tracking across items, batches and warehouses with scanning and alerts.",
+      "industry_tags": ["retail", "pharma", "food", "manufacturing", "wholesale", "spare-parts", "textile"],
+      "user_roles": ["storekeeper", "warehouse manager", "purchase staff", "admin"],
+      "pages_or_modules": [
+        { "name": "Items master", "description": "SKU, category, unit, variants, reorder level, images." },
+        { "name": "Stock dashboard", "description": "Current stock, low stock, expiring items, valuation." },
+        { "name": "Warehouses & locations", "description": "Warehouses, racks, bins." },
+        { "name": "Stock in / out", "description": "Receipts, issues, adjustments with reason." },
+        { "name": "Stock transfers", "description": "Between warehouses with approval." },
+        { "name": "Batch / serial tracking", "description": "Batch numbers, serials, expiry dates." },
+        { "name": "Barcode / QR", "description": "Label generation and scan-based operations." },
+        { "name": "Stock audit", "description": "Physical count and variance report." },
+        { "name": "Reports", "description": "Movement ledger, ageing, valuation, dead stock." }
+      ],
+      "features": {
+        "core": ["Real-time stock levels", "Reorder level alerts", "Stock adjustments with audit trail", "Barcode/QR generation and scanning", "Multi-warehouse support", "Item import/export"],
+        "advanced": ["Batch, serial and expiry tracking (FEFO/FIFO)", "Bin-level location management", "Cycle counting", "Landed cost and valuation methods (FIFO/weighted average)", "Bill of materials / kits", "Mobile scanner app", "Demand-based reorder suggestions"]
+      },
+      "integrations": ["POS", "E-commerce", "Procurement", "Accounting", "Barcode scanners", "Label printers"],
+      "deliverables": ["Web app", "Barcode label templates", "Import templates", "Documentation"],
+      "optional_addons": ["Handheld scanner app", "RFID support"],
+      "delivery_type": "custom_build",
+      "pricing_model": "milestone",
+      "complexity": "high"
+    },
+    {
+      "id": 6,
+      "slug": "accounting-financial",
+      "name": "Accounting & Financial Management",
+      "category": "Finance",
+      "description": "Bookkeeping, ledgers and financial reporting for small and mid-sized businesses.",
+      "industry_tags": ["small-business", "trading", "services", "NGO", "contractor", "school"],
+      "user_roles": ["accountant", "owner", "auditor (read-only)", "admin"],
+      "pages_or_modules": [
+        { "name": "Dashboard", "description": "Cash position, receivables, payables, profit snapshot." },
+        { "name": "Chart of accounts", "description": "Account groups and ledgers." },
+        { "name": "Vouchers", "description": "Receipt, payment, journal, contra entries." },
+        { "name": "Income & expenses", "description": "Categorized transactions with attachments." },
+        { "name": "Sales & purchase invoices", "description": "Invoices, bills, credit/debit notes." },
+        { "name": "Bank accounts", "description": "Bank ledger and reconciliation." },
+        { "name": "Receivables / Payables", "description": "Outstanding ageing and reminders." },
+        { "name": "Reports", "description": "Trial balance, P&L, balance sheet, cash flow, day book." },
+        { "name": "Budgets", "description": "Budget vs actual." },
+        { "name": "Period close", "description": "Lock period, year-end carry-forward." }
+      ],
+      "features": {
+        "core": ["Double-entry ledger", "Voucher entry", "Invoice and bill tracking", "Bank reconciliation", "Financial statements", "Export to PDF/Excel"],
+        "advanced": ["Multi-company", "Multi-currency", "Cost centers", "Fixed asset register with depreciation", "Audit log", "Recurring entries", "Approval workflow", "Bank statement import"]
+      },
+      "integrations": ["POS", "Payroll", "GST module", "Bank statement files", "Tally export", "Payment gateways"],
+      "deliverables": ["Web app", "Opening balance import", "Report templates", "User guide"],
+      "optional_addons": ["Chartered accountant review of report formats", "Data migration from Tally/Excel"],
+      "delivery_type": "custom_build",
+      "pricing_model": "milestone",
+      "complexity": "very_high"
+    },
+    {
+      "id": 7,
+      "slug": "crm-lead-management",
+      "name": "CRM & Lead Management",
+      "category": "Sales & Customers",
+      "description": "Track leads, customers and sales pipelines with follow-up automation.",
+      "industry_tags": ["real-estate", "education-admissions", "insurance", "agency", "b2b-sales", "automobile"],
+      "user_roles": ["sales rep", "sales manager", "admin"],
+      "pages_or_modules": [
+        { "name": "Dashboard", "description": "Leads by stage, conversion, tasks due, targets." },
+        { "name": "Leads", "description": "List, import, assign, source, status." },
+        { "name": "Pipeline board", "description": "Kanban of stages with drag and drop." },
+        { "name": "Contacts & companies", "description": "Profiles, notes, files, history." },
+        { "name": "Activities", "description": "Calls, meetings, emails, tasks, reminders." },
+        { "name": "Deals / Opportunities", "description": "Value, probability, expected close date." },
+        { "name": "Quotes (optional)", "description": "Generate and track quotations." },
+        { "name": "Reports", "description": "Source performance, rep performance, funnel." },
+        { "name": "Settings", "description": "Stages, custom fields, roles, templates." }
+      ],
+      "features": {
+        "core": ["Lead capture from web forms", "Lead assignment", "Pipeline stages", "Follow-up reminders", "Activity timeline", "CSV import/export"],
+        "advanced": ["Round-robin auto assignment", "Lead scoring", "Email/WhatsApp templates and logging", "Click-to-call", "Custom fields", "Duplicate detection", "Sales targets", "Facebook/Google Ads lead sync"]
+      },
+      "integrations": ["Website forms", "Meta Lead Ads", "Google Ads", "WhatsApp Business API", "Email (SMTP/IMAP)", "Telephony APIs"],
+      "deliverables": ["Web app", "Lead form embed code", "Import templates", "Documentation"],
+      "optional_addons": ["Mobile app", "Call recording integration"],
+      "delivery_type": "custom_build",
+      "pricing_model": "fixed_project",
+      "complexity": "medium"
+    },
+    {
+      "id": 8,
+      "slug": "hr-employee-management",
+      "name": "HR & Employee Management",
+      "category": "People",
+      "description": "Employee records, attendance, leave, shifts and recruitment workflows.",
+      "industry_tags": ["office", "factory", "retail-chain", "hospital", "school", "security-services"],
+      "user_roles": ["employee", "manager", "HR", "admin"],
+      "pages_or_modules": [
+        { "name": "Employee directory", "description": "Profiles, documents, org chart." },
+        { "name": "Attendance", "description": "Check-in/out, GPS or biometric import, regularization." },
+        { "name": "Leave management", "description": "Policies, balances, requests, approvals, holiday calendar." },
+        { "name": "Shifts & rosters", "description": "Shift templates, assignment, swaps." },
+        { "name": "Timesheets", "description": "Hours by project/task with approval." },
+        { "name": "Recruitment", "description": "Job posts, candidates, interview stages, offers." },
+        { "name": "Onboarding / Exit", "description": "Checklists, document collection, clearance." },
+        { "name": "Performance", "description": "Goals, reviews, ratings, feedback." },
+        { "name": "Employee self-service", "description": "Profile edit, payslips, requests." },
+        { "name": "Reports", "description": "Attendance, leave, headcount, attrition." }
+      ],
+      "features": {
+        "core": ["Employee master records", "Attendance tracking", "Leave requests and approvals", "Shift scheduling", "Document storage", "Role-based access"],
+        "advanced": ["Biometric/face device integration", "Geo-fenced mobile attendance", "Applicant tracking pipeline", "360 feedback", "Asset assignment", "Expense claims", "Announcements and policy acknowledgment", "Multi-branch support"]
+      },
+      "integrations": ["Payroll module", "Biometric devices", "Email", "Google Calendar", "Job boards"],
+      "deliverables": ["Web app", "Employee import template", "Policy configuration", "Documentation"],
+      "optional_addons": ["Mobile app", "Training management"],
+      "delivery_type": "custom_build",
+      "pricing_model": "milestone",
+      "complexity": "high"
+    },
+    {
+      "id": 9,
+      "slug": "payroll-statutory",
+      "name": "Payroll & Statutory Compliance",
+      "category": "People & Compliance",
+      "description": "Salary processing, payslips and deductions, with workflows for applicable PF, ESI, TDS and related records. Supports recordkeeping; does not certify legal compliance.",
+      "industry_tags": ["small-business", "factory", "contractor-workforce", "school", "retail"],
+      "user_roles": ["payroll admin", "HR", "accountant", "employee (payslip view)"],
+      "pages_or_modules": [
+        { "name": "Salary structure", "description": "Earnings, deductions, templates per grade." },
+        { "name": "Payroll run", "description": "Monthly processing with attendance and leave inputs." },
+        { "name": "Payslips", "description": "Generate, lock, email, employee download." },
+        { "name": "Deductions & loans", "description": "Advances, EMIs, penalties." },
+        { "name": "Statutory settings", "description": "PF, ESI, professional tax, TDS configuration." },
+        { "name": "Statutory reports", "description": "PF/ESI contribution sheets, TDS working, challan records." },
+        { "name": "Full & final settlement", "description": "Notice pay, leave encashment, gratuity calculation." },
+        { "name": "Bank advice", "description": "Salary transfer file." },
+        { "name": "Audit log", "description": "Change history for every payroll run." }
+      ],
+      "features": {
+        "core": ["Configurable salary components", "Attendance-linked pay calculation", "Payslip generation", "PF/ESI/PT/TDS calculation as configured", "Payroll register export", "Bank transfer file"],
+        "advanced": ["Arrears and bonus runs", "Reimbursements", "Loan/advance recovery", "Form 16 data preparation", "Payroll approvals and locking", "Multi-entity payroll", "Rule versioning when rates change"]
+      },
+      "integrations": ["HR & attendance module", "Accounting", "Bank file formats", "Email for payslips"],
+      "deliverables": ["Web app", "Salary template setup", "Report formats", "Documentation"],
+      "optional_addons": ["CA/payroll consultant review of statutory rules", "Data migration from Excel"],
+      "delivery_type": "custom_build",
+      "pricing_model": "milestone",
+      "complexity": "very_high"
+    },
+    {
+      "id": 10,
+      "slug": "gst-business-compliance",
+      "name": "GST & Business Compliance Management",
+      "category": "Compliance",
+      "description": "GST records, applicable e-invoicing and e-way bill workflows, filing calendars, license renewals and audit documentation. Supports recordkeeping; does not certify legal compliance.",
+      "industry_tags": ["trading", "manufacturing", "services", "multi-branch", "CA-practice"],
+      "user_roles": ["accountant", "business owner", "compliance officer", "CA/auditor"],
+      "pages_or_modules": [
+        { "name": "GST invoices", "description": "Tax invoices with HSN/SAC, place of supply, CGST/SGST/IGST." },
+        { "name": "Credit / debit notes", "description": "Adjustments linked to original invoices." },
+        { "name": "E-invoice workflow (if applicable)", "description": "IRN generation via GSP/API, QR code on invoice." },
+        { "name": "E-way bill workflow (if applicable)", "description": "Generate, extend, cancel via API." },
+        { "name": "Purchase register & ITC", "description": "Supplier bills and input credit tracking." },
+        { "name": "GSTR data prep", "description": "Return-ready summaries and JSON/Excel exports." },
+        { "name": "2B reconciliation", "description": "Match purchase records with portal data." },
+        { "name": "Compliance calendar", "description": "Due dates, reminders, status per task." },
+        { "name": "License & registration tracker", "description": "Trade license, FSSAI, Udyam, renewals, expiry alerts." },
+        { "name": "Audit documents", "description": "Folders by period, checklists, evidence upload." }
+      ],
+      "features": {
+        "core": ["GST-ready invoice formats", "Tax summaries by rate and period", "Filing calendar with reminders", "License expiry alerts", "Document repository for audit", "Export for CA review"],
+        "advanced": ["E-invoice and e-way bill API integration through a GSP", "2B vs books reconciliation", "Multi-GSTIN support", "Mismatch reports", "Task assignment per compliance item", "Rule/rate update management"]
+      },
+      "integrations": ["GSP / GST API providers", "Accounting module", "POS & billing", "Document management", "Email/WhatsApp reminders"],
+      "deliverables": ["Web app", "Invoice templates", "Compliance calendar setup", "Documentation"],
+      "optional_addons": ["CA review of formats and workflows", "Historic data import"],
+      "delivery_type": "custom_build",
+      "pricing_model": "milestone",
+      "complexity": "very_high"
+    },
+    {
+      "id": 11,
+      "slug": "project-task-workflow",
+      "name": "Project, Task & Workflow Management",
+      "category": "Productivity",
+      "description": "Manage projects, tasks, approvals and recurring internal processes.",
+      "industry_tags": ["agency", "construction", "software-team", "operations", "event-management"],
+      "user_roles": ["team member", "project manager", "client (limited)", "admin"],
+      "pages_or_modules": [
+        { "name": "Dashboard", "description": "My tasks, overdue, project health." },
+        { "name": "Projects", "description": "List, detail, members, budget, timeline." },
+        { "name": "Task board", "description": "Kanban, list and calendar views." },
+        { "name": "Task detail", "description": "Assignee, due date, subtasks, comments, files, time logs." },
+        { "name": "Milestones & Gantt", "description": "Dependencies and progress." },
+        { "name": "Approvals", "description": "Request, review, approve/reject chain." },
+        { "name": "Workflow builder", "description": "Triggers, conditions and actions." },
+        { "name": "Recurring tasks", "description": "Scheduled task templates." },
+        { "name": "Reports", "description": "Workload, time spent, completion rate." },
+        { "name": "Notifications", "description": "In-app, email and chat alerts." }
+      ],
+      "features": {
+        "core": ["Projects and tasks", "Assignments and due dates", "Comments and attachments", "Kanban board", "Notifications", "Role-based access"],
+        "advanced": ["Gantt and dependencies", "Custom approval chains", "Visual workflow automation", "Time tracking and billing hours", "Client portal", "Templates for repeat projects", "SLA timers", "Slack/Teams notifications"]
+      },
+      "integrations": ["Email", "Slack / Microsoft Teams", "Google Drive", "Calendar", "Git platforms"],
+      "deliverables": ["Web app", "Workflow templates", "Documentation"],
+      "optional_addons": ["Mobile app", "Invoice generation from tracked time"],
+      "delivery_type": "custom_build",
+      "pricing_model": "milestone",
+      "complexity": "high"
+    },
+    {
+      "id": 12,
+      "slug": "document-contract-management",
+      "name": "Document & Contract Management",
+      "category": "Productivity",
+      "description": "Secure document storage, search, versioning, contracts and renewals with audit trails.",
+      "industry_tags": ["legal", "construction", "HR", "real-estate", "vendor-management", "school"],
+      "user_roles": ["uploader", "reviewer/approver", "viewer", "admin"],
+      "pages_or_modules": [
+        { "name": "Document library", "description": "Folders, tags, metadata, preview." },
+        { "name": "Search", "description": "Filename, metadata and full-text search." },
+        { "name": "Upload & versioning", "description": "Version history, restore, compare." },
+        { "name": "Access control", "description": "Permissions per user, role, folder." },
+        { "name": "Contracts register", "description": "Parties, value, start/end, status." },
+        { "name": "Renewal alerts", "description": "Reminders before expiry." },
+        { "name": "Approval workflow", "description": "Review and sign-off steps." },
+        { "name": "E-signature (optional)", "description": "Send and sign documents." },
+        { "name": "Audit trail", "description": "Who viewed, edited, downloaded." },
+        { "name": "Templates", "description": "Reusable contract/letter templates with variables." }
+      ],
+      "features": {
+        "core": ["Upload, organize and search", "Version control", "Role-based permissions", "Contract metadata", "Expiry reminders", "Activity log"],
+        "advanced": ["OCR and full-text search", "Template-based document generation", "E-signature", "Approval chains", "Retention policies", "Encrypted storage", "Shareable expiring links"]
+      },
+      "integrations": ["Cloud storage (S3, Google Drive)", "E-sign providers", "Email", "Accounting/HR/Procurement modules"],
+      "deliverables": ["Web app", "Folder structure setup", "Template library", "Documentation"],
+      "optional_addons": ["Bulk digitization", "Legal template drafting by lawyer"],
+      "delivery_type": "custom_build",
+      "pricing_model": "fixed_project",
+      "complexity": "medium"
+    },
+    {
+      "id": 13,
+      "slug": "customer-support-communication",
+      "name": "Customer Support & Communication",
+      "category": "Customer",
+      "description": "Support tickets, feedback and multichannel notifications with communication history.",
+      "industry_tags": ["e-commerce", "SaaS", "telecom", "service-business", "hospital", "education"],
+      "user_roles": ["customer", "support agent", "support manager", "admin"],
+      "pages_or_modules": [
+        { "name": "Ticket inbox", "description": "Queue, filters, priority, assignment." },
+        { "name": "Ticket detail", "description": "Conversation thread, internal notes, status, attachments." },
+        { "name": "Customer portal", "description": "Raise and track tickets." },
+        { "name": "Knowledge base", "description": "Articles, categories, search." },
+        { "name": "Feedback & reviews", "description": "Ratings, surveys, NPS." },
+        { "name": "Notification center", "description": "Email, SMS, WhatsApp templates and logs." },
+        { "name": "Canned replies", "description": "Saved responses." },
+        { "name": "SLA settings", "description": "Response and resolution targets." },
+        { "name": "Reports", "description": "Volume, response time, satisfaction." }
+      ],
+      "features": {
+        "core": ["Ticket creation from web and email", "Assignment and status tracking", "Email/SMS/WhatsApp notifications", "Customer communication history", "Feedback collection"],
+        "advanced": ["SLA and escalation rules", "Auto-assignment", "Live chat widget", "Chatbot for FAQs", "Satisfaction surveys", "Multi-channel inbox", "Template variables", "Opt-out and consent management"]
+      },
+      "integrations": ["Email (IMAP/SMTP)", "WhatsApp Business API", "Twilio / MSG91", "CRM", "E-commerce orders"],
+      "deliverables": ["Web app", "Widget embed", "Message templates", "Documentation"],
+      "optional_addons": ["AI-assisted reply drafting", "Voice call logging"],
+      "delivery_type": "custom_build",
+      "pricing_model": "fixed_project",
+      "complexity": "medium"
+    },
+    {
+      "id": 14,
+      "slug": "marketing-loyalty",
+      "name": "Marketing & Loyalty Systems",
+      "category": "Growth",
+      "description": "Email campaigns, coupons, rewards, referrals and customer loyalty programs.",
+      "industry_tags": ["retail", "restaurant", "salon", "e-commerce", "gym", "pharmacy"],
+      "user_roles": ["marketer", "customer", "store staff", "admin"],
+      "pages_or_modules": [
+        { "name": "Campaign manager", "description": "Email/SMS/WhatsApp campaigns, scheduling, templates." },
+        { "name": "Audience segments", "description": "Filters by purchase, location, activity." },
+        { "name": "Coupons & promotions", "description": "Codes, rules, limits, validity." },
+        { "name": "Loyalty program", "description": "Points earn/burn, tiers, rewards catalogue." },
+        { "name": "Referral program", "description": "Unique codes, tracking, rewards." },
+        { "name": "Customer wallet", "description": "Balance, history, redemption." },
+        { "name": "Social scheduler", "description": "Plan and schedule posts." },
+        { "name": "Analytics", "description": "Open rate, click rate, redemption, ROI." },
+        { "name": "Customer-facing rewards page", "description": "Points, tier, offers." }
+      ],
+      "features": {
+        "core": ["Email campaigns", "Coupon creation and validation", "Points-based loyalty", "Referral codes", "Basic segmentation", "Campaign reports"],
+        "advanced": ["Tiered memberships", "Birthday/anniversary automation", "Win-back flows", "A/B testing", "QR-based reward redemption", "Multi-channel journeys", "Unsubscribe and consent tracking"]
+      },
+      "integrations": ["POS", "E-commerce", "CRM", "Mailchimp / Brevo / SES", "WhatsApp Business API", "Meta and LinkedIn APIs"],
+      "deliverables": ["Web app", "Email templates", "Loyalty rule configuration", "Documentation"],
+      "optional_addons": ["Gift cards", "Mobile wallet pass"],
+      "delivery_type": "custom_build",
+      "pricing_model": "fixed_project",
+      "complexity": "medium"
+    },
+    {
+      "id": 15,
+      "slug": "procurement-supplier",
+      "name": "Procurement & Supplier Management",
+      "category": "Supply Chain",
+      "description": "Supplier records, purchase requests, purchase orders and goods received workflows.",
+      "industry_tags": ["manufacturing", "construction", "restaurant-chain", "hospital", "retail", "workshop"],
+      "user_roles": ["requester", "purchase officer", "approver", "storekeeper", "accounts"],
+      "pages_or_modules": [
+        { "name": "Supplier directory", "description": "Profiles, contacts, documents, ratings." },
+        { "name": "Purchase requests", "description": "Requisition by department with approval." },
+        { "name": "RFQ / Quotations", "description": "Request and compare supplier quotes." },
+        { "name": "Purchase orders", "description": "Create, approve, send, track." },
+        { "name": "Goods received (GRN)", "description": "Receive against PO, partial receipts, quality check." },
+        { "name": "Supplier bills", "description": "Three-way match of PO, GRN and bill." },
+        { "name": "Payments", "description": "Payment schedule and status." },
+        { "name": "Price history", "description": "Item rates by supplier over time." },
+        { "name": "Reports", "description": "Spend by supplier/category, pending POs, delivery performance." }
+      ],
+      "features": {
+        "core": ["Supplier master", "Purchase request to PO flow", "Approval workflow", "GRN with partial receipt", "Pending order tracking", "Purchase reports"],
+        "advanced": ["Quote comparison", "Three-way matching", "Supplier scorecards", "Budget checks", "Contract pricing", "Reorder-driven auto PR", "Supplier portal"]
+      },
+      "integrations": ["Inventory", "Accounting", "Email for PO sending", "Document management"],
+      "deliverables": ["Web app", "PO/GRN print templates", "Approval matrix setup", "Documentation"],
+      "optional_addons": ["Supplier self-service portal", "Import costing"],
+      "delivery_type": "custom_build",
+      "pricing_model": "milestone",
+      "complexity": "high"
+    },
+    {
+      "id": 16,
+      "slug": "order-dispatch-logistics",
+      "name": "Order, Dispatch & Logistics Management",
+      "category": "Supply Chain",
+      "description": "Order processing, fulfilment, dispatch and shipment tracking with courier integration.",
+      "industry_tags": ["e-commerce", "wholesale", "distribution", "food-delivery", "courier", "manufacturing"],
+      "user_roles": ["order manager", "warehouse staff", "dispatcher", "delivery agent", "customer"],
+      "pages_or_modules": [
+        { "name": "Order inbox", "description": "Orders from all channels with status filters." },
+        { "name": "Order detail", "description": "Items, address, payment, timeline." },
+        { "name": "Picking & packing", "description": "Pick lists, scan verification, packing slips." },
+        { "name": "Dispatch planning", "description": "Assign courier or vehicle, batch dispatch." },
+        { "name": "Shipment tracking", "description": "Live status, tracking links, NDR handling." },
+        { "name": "Courier management", "description": "Rate comparison, label generation, pickup scheduling." },
+        { "name": "Delivery agent app (optional)", "description": "Routes, proof of delivery, COD collection." },
+        { "name": "Returns / RTO", "description": "Return requests and reverse logistics." },
+        { "name": "Customer tracking page", "description": "Public tracking by order number." },
+        { "name": "Reports", "description": "Delivery time, courier performance, failed deliveries." }
+      ],
+      "features": {
+        "core": ["Order status workflow", "Packing slip and invoice printing", "Courier label generation", "Tracking number updates", "Customer notifications", "COD reconciliation"],
+        "advanced": ["Multi-courier rate and serviceability check", "Route optimization", "Proof of delivery (photo/OTP)", "NDR automation", "Split shipments", "Vehicle and driver management", "Live GPS tracking"]
+      },
+      "integrations": ["Shiprocket", "Delhivery", "Blue Dart", "Google Maps", "E-commerce platforms", "Inventory", "SMS/WhatsApp"],
+      "deliverables": ["Web app", "Courier API setup", "Label/slip templates", "Documentation"],
+      "optional_addons": ["Driver mobile app", "Fleet tracking hardware integration"],
+      "delivery_type": "custom_build",
+      "pricing_model": "milestone",
+      "complexity": "high"
+    },
+    {
+      "id": 17,
+      "slug": "industry-enterprise-management",
+      "name": "Industry / Enterprise Management Systems",
+      "category": "Enterprise",
+      "description": "ERP and specialized operational systems built around a specific industry's workflows. Each industry is a variant of this one entry.",
+      "industry_tags": ["manufacturing", "clinic", "school", "gym", "construction", "property", "workshop"],
+      "user_roles": ["admin", "department staff", "manager", "customer/patient/student/member (as applicable)"],
+      "pages_or_modules": [
+        { "name": "Core platform", "description": "Users, roles, branches, master data, settings, audit log." },
+        { "name": "Manufacturing variant", "description": "BOM, work orders, production planning, machine/job tracking, quality checks." },
+        { "name": "Clinic variant", "description": "Patient records, appointments, consultation notes, prescriptions, billing, lab orders." },
+        { "name": "School variant", "description": "Admissions, students, classes, attendance, timetable, exams, fees, parent portal." },
+        { "name": "Gym variant", "description": "Memberships, check-in, trainer schedules, class bookings, renewals." },
+        { "name": "Construction variant", "description": "Projects, BOQ, site logs, subcontractors, material requests, progress billing." },
+        { "name": "Property variant", "description": "Units, tenants, leases, rent collection, maintenance requests." },
+        { "name": "Workshop variant", "description": "Job cards, vehicle/equipment records, spare parts, service history, estimates." },
+        { "name": "Shared modules", "description": "Billing, inventory, reporting, notifications reused across variants." }
+      ],
+      "features": {
+        "core": ["Industry-specific master data and workflows", "Role-based access", "Billing and receipts", "Notifications", "Standard reports"],
+        "advanced": ["Multi-branch", "Custom forms and fields", "Parent/patient/tenant/member portals", "Mobile app", "Integration with devices (biometric, lab, RFID)", "Document templates", "Workflow automation"]
+      },
+      "integrations": ["Payment gateways", "SMS/WhatsApp", "Accounting", "Inventory", "Industry devices where applicable"],
+      "deliverables": ["Web app", "Requirement document", "Data migration", "Training and documentation"],
+      "optional_addons": ["Mobile app", "Custom reports", "On-site training"],
+      "delivery_type": "custom_build",
+      "pricing_model": "milestone",
+      "complexity": "very_high"
+    },
+    {
+      "id": 18,
+      "slug": "reporting-analytics-dashboards",
+      "name": "Reporting, Analytics & Dashboards",
+      "category": "Data",
+      "description": "Business dashboards, custom reports, visualizations and forecasting built on a client's data.",
+      "industry_tags": ["retail", "finance", "operations", "marketing", "education", "healthcare"],
+      "user_roles": ["executive", "analyst", "department head", "admin"],
+      "pages_or_modules": [
+        { "name": "Executive dashboard", "description": "KPIs, trend charts, targets vs actuals." },
+        { "name": "Custom report builder", "description": "Choose fields, filters, grouping, save." },
+        { "name": "Scheduled reports", "description": "Email PDF/Excel on a schedule." },
+        { "name": "Drill-down views", "description": "From summary to transaction detail." },
+        { "name": "Forecasting", "description": "Sales/demand projections." },
+        { "name": "Data sources", "description": "Connect databases, APIs, spreadsheets." },
+        { "name": "Alerts", "description": "Threshold-based notifications." },
+        { "name": "Sharing & access", "description": "Role-based dashboard visibility." }
+      ],
+      "features": {
+        "core": ["KPI cards and charts", "Filters by date and dimension", "Export to PDF/Excel/CSV", "Saved reports", "Role-based views"],
+        "advanced": ["Self-service report builder", "Forecasting and trend analysis", "Scheduled email reports", "Anomaly alerts", "Embedded dashboards", "Data warehouse / ETL pipeline", "Cohort and funnel analysis"]
+      },
+      "integrations": ["SQL databases", "Google Sheets", "Accounting / POS / CRM data", "REST APIs", "Metabase / Power BI (optional)"],
+      "deliverables": ["Dashboards", "Report templates", "Data pipeline", "Documentation"],
+      "optional_addons": ["Data cleaning", "Ongoing report maintenance"],
+      "delivery_type": "custom_build",
+      "pricing_model": "hybrid",
+      "complexity": "medium"
+    },
+    {
+      "id": 19,
+      "slug": "api-integration-automation",
+      "name": "API Integration & Business Automation",
+      "category": "Integration",
+      "description": "Connect systems, sync data and automate repetitive business tasks.",
+      "industry_tags": ["e-commerce", "accounting", "logistics", "marketing", "any-business"],
+      "user_roles": ["admin", "technical operator"],
+      "pages_or_modules": [
+        { "name": "Integration connectors", "description": "Payment gateways, courier, accounting, e-commerce, messaging." },
+        { "name": "Sync jobs", "description": "Scheduled and event-based data sync." },
+        { "name": "Webhook handlers", "description": "Receive, verify and process events." },
+        { "name": "Scheduled tasks", "description": "Cron jobs for reports, reminders, clean-up." },
+        { "name": "Backup jobs", "description": "Automated database and file backups." },
+        { "name": "Monitoring dashboard", "description": "Job status, failures, retry queue, logs." },
+        { "name": "Credentials & settings", "description": "Encrypted API keys and configuration." },
+        { "name": "Public API (optional)", "description": "Documented REST endpoints for the client's own use." }
+      ],
+      "features": {
+        "core": ["Third-party API integration", "Webhook processing", "Scheduled jobs", "Error logging", "Automated backups"],
+        "advanced": ["Retry queues and idempotency", "Field mapping UI", "Two-way sync with conflict rules", "Rate-limit handling", "Alerting on failure", "API keys and rate limiting for own API", "Workflow automation via n8n / Zapier / Make"]
+      },
+      "integrations": ["Razorpay / Stripe", "Tally / Zoho Books", "Shopify / WooCommerce", "Shiprocket", "WhatsApp Business API", "Google Workspace", "Meta Ads"],
+      "deliverables": ["Integration code", "API documentation", "Test cases", "Monitoring setup"],
+      "optional_addons": ["Ongoing integration support", "Custom connector for a niche system"],
+      "delivery_type": "integration_service",
+      "pricing_model": "hybrid",
+      "complexity": "medium"
+    },
+    {
+      "id": 20,
+      "slug": "hosting-maintenance-technical",
+      "name": "Hosting, Maintenance & Technical Services",
+      "category": "Infrastructure",
+      "description": "Deployment, hosting, domains, SSL, database work, admin panels, security and ongoing support.",
+      "industry_tags": ["any-business", "agency-clients", "startups"],
+      "user_roles": ["client admin", "developer"],
+      "pages_or_modules": [
+        { "name": "Deployment", "description": "Server setup, CI/CD, environment config, staging and production." },
+        { "name": "Hosting", "description": "VPS/cloud/shared setup, resource sizing, monitoring." },
+        { "name": "Domains & DNS", "description": "Registration, DNS records, email routing." },
+        { "name": "SSL & security", "description": "Certificates, firewall, hardening, access control." },
+        { "name": "Database", "description": "Schema design, migrations, indexing, backups, restore tests." },
+        { "name": "Admin panel", "description": "CRUD interfaces and role management over existing data." },
+        { "name": "Performance optimization", "description": "Caching, CDN, query tuning, image/asset optimization." },
+        { "name": "Maintenance & support", "description": "Updates, bug fixes, uptime monitoring, change requests." }
+      ],
+      "features": {
+        "core": ["Production deployment", "Domain and SSL setup", "Automated backups", "Uptime monitoring", "Bug-fix support"],
+        "advanced": ["CI/CD pipeline", "Containerization (Docker)", "CDN and caching", "Security audit and hardening", "Disaster recovery plan", "Database optimization", "SLA-based support tiers", "Log aggregation"]
+      },
+      "integrations": ["AWS / DigitalOcean / Hetzner", "Cloudflare", "GitHub Actions", "UptimeRobot", "Sentry"],
+      "deliverables": ["Live environment", "Access and credentials handover", "Runbook", "Backup and restore documentation"],
+      "optional_addons": ["Monthly retainer tiers", "Emergency support", "Migration from another host"],
+      "delivery_type": "managed_service",
+      "pricing_model": "monthly_retainer",
+      "complexity": "medium"
+    }
+  ]
+}

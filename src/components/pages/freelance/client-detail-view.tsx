@@ -17,11 +17,13 @@ import {
   ISowDocumentData,
   IContractDocumentData,
   IHandoverDocumentData,
+  IClientBill,
 } from "@/types/freelance-client";
 import SowGeneratorModal from "@/components/freelance/documents/sow-generator-modal";
 import ContractGeneratorModal from "@/components/freelance/documents/contract-generator-modal";
 import HandoverGeneratorModal from "@/components/freelance/documents/handover-generator-modal";
 import DocumentViewerModal from "@/components/freelance/documents/document-viewer-modal";
+import BillGenerator from "@/components/freelance/documents/bill-generator-modal";
 import {
   ArrowLeft,
   Building2,
@@ -116,6 +118,7 @@ export default function ClientDetailView({ clientId }: ClientDetailViewProps) {
   const [isSowGenOpen, setIsSowGenOpen] = useState(false);
   const [isContractGenOpen, setIsContractGenOpen] = useState(false);
   const [isHandoverGenOpen, setIsHandoverGenOpen] = useState(false);
+  const [isBillGenOpen, setIsBillGenOpen] = useState(false);
   const [viewerDoc, setViewerDoc] = useState<{
     isOpen: boolean;
     title: string;
@@ -547,6 +550,15 @@ export default function ClientDetailView({ clientId }: ClientDetailViewProps) {
         </div>
 
         <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            onClick={() => setIsBillGenOpen(true)}
+            className="text-xs"
+          >
+            Generate Bill
+          </Button>
           <Link
             href={`/freelance/email-studio?company=${encodeURIComponent(
               client.companyName
@@ -1663,6 +1675,30 @@ export default function ClientDetailView({ clientId }: ClientDetailViewProps) {
         type={viewerDoc.type}
         data={viewerDoc.data}
       />
+
+      {/* Bill / Invoice Generator Modal (accessible at any stage) */}
+      {isBillGenOpen && client && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs overflow-y-auto">
+          <div className="w-full max-w-5xl bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <BillGenerator
+              client={client}
+              isModal
+              onClose={() => setIsBillGenOpen(false)}
+              onSaveBill={async (bill: IClientBill) => {
+                const nextBills = [...(client.bills || []), bill];
+                const res = await fetch(`/api/freelance/clients/${clientId}`, {
+                  method: "PATCH",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ bills: nextBills }),
+                });
+                if (res.ok) {
+                  await fetchClient();
+                }
+              }}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

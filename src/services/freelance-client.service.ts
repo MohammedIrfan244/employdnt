@@ -83,6 +83,7 @@ export async function createFreelanceClient(
     initialNotes?: string;
     stageDueDate?: string;
     currentStage?: "Potential" | "Outreached";
+    scoping?: IFreelanceClient["scoping"];
   }
 ): Promise<IFreelanceClient> {
   await connectDB();
@@ -106,6 +107,7 @@ export async function createFreelanceClient(
     stageDueDate: data.stageDueDate?.trim(),
     isCompleted: false,
     isArchived: false,
+    ...(data.scoping ? { scoping: data.scoping } : {}),
     stageHistory: [
       {
         stage: initialStage,

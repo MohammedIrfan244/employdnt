@@ -82,6 +82,11 @@ export default function SowGeneratorModal({
     timelineWeeks: Number(timelineWeeks) || undefined,
     paymentTerms,
     revisionPolicy,
+    selectedServices: initialData?.selectedServices,
+    paymentPlan: initialData?.paymentPlan,
+    paymentChannel: initialData?.paymentChannel,
+    upiId: initialData?.upiId,
+    upiMobile: initialData?.upiMobile,
     generatedAt: new Date().toISOString(),
   };
 

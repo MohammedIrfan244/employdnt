@@ -29,6 +29,38 @@ export type LeadSource =
   | "Twitter/X"
   | "Other";
 
+export type PaymentPlanType = "Regular" | "Installment" | "Upfront";
+export type PaymentChannel = "UPI" | "Bank Transfer" | "Cash";
+
+export interface ISelectedCatalogueService {
+  serviceId: number;
+  slug: string;
+  name: string;
+  category: string;
+  selectedCoreFeatures: string[];
+  selectedAdvancedFeatures: string[];
+  deliverables: string[];
+  priceInr: number;
+  durationWeeks: number;
+}
+
+export interface IClientBill {
+  billNumber: string;
+  issuedDate: string; // YYYY-MM-DD
+  stage: FreelanceStage;
+  milestoneLabel: string;
+  totalProjectAmount: number;
+  amountDue: number;
+  currency: string;
+  paymentPlan: PaymentPlanType;
+  paymentChannel: PaymentChannel;
+  upiId?: string;
+  upiMobile?: string;
+  status: "Unpaid" | "Paid";
+  notes?: string;
+  items?: Array<{ label: string; amount: number }>;
+}
+
 // 1. Statement of Work (SOW) Data Schema
 export interface ISowDocumentData {
   developerName: string;
@@ -45,6 +77,11 @@ export interface ISowDocumentData {
   paymentTerms: string;
   timelineWeeks?: number;
   revisionPolicy?: string;
+  selectedServices?: ISelectedCatalogueService[];
+  paymentPlan?: PaymentPlanType;
+  paymentChannel?: PaymentChannel;
+  upiId?: string;
+  upiMobile?: string;
   generatedAt?: string;
 }
 
@@ -91,6 +128,12 @@ export interface IStageScoping {
   scopeDocUrl?: string;
   scopeDocFileName?: string;
   sowData?: ISowDocumentData;
+  selectedServices?: ISelectedCatalogueService[];
+  paymentPlan?: PaymentPlanType;
+  paymentChannel?: PaymentChannel;
+  upiId?: string;
+  upiMobile?: string;
+  durationWeeks?: number;
   budgetEstimate?: number;
   currency?: string;
 }
@@ -100,6 +143,10 @@ export interface IStageContract {
   contractData?: IContractDocumentData;
   agreedAmount?: number;
   currency?: string;
+  paymentPlan?: PaymentPlanType;
+  paymentChannel?: PaymentChannel;
+  upiId?: string;
+  upiMobile?: string;
   functionalRequirements?: string;
   signedDate?: string;
 }
@@ -170,6 +217,7 @@ export interface IFreelanceClient {
   test?: IStageTest;
   launch?: IStageLaunch;
   postLaunch?: IStagePostLaunch;
+  bills?: IClientBill[];
 
   stageHistory: IStageHistoryEntry[];
 
