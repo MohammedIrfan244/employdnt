@@ -82,11 +82,13 @@ export async function createFreelanceClient(
     outreachDate: string;
     initialNotes?: string;
     stageDueDate?: string;
+    currentStage?: "Potential" | "Outreached";
   }
 ): Promise<IFreelanceClient> {
   await connectDB();
   const email = normalizeEmail(userEmail);
   const now = new Date();
+  const initialStage = data.currentStage === "Potential" ? "Potential" : "Outreached";
 
   const client = await FreelanceClient.create({
     userEmail: email,
@@ -99,16 +101,19 @@ export async function createFreelanceClient(
     leadSource: data.leadSource,
     outreachDate: data.outreachDate,
     initialNotes: data.initialNotes?.trim(),
-    currentStage: "Outreached",
+    currentStage: initialStage,
     stageEnteredAt: now,
     stageDueDate: data.stageDueDate?.trim(),
     isCompleted: false,
     isArchived: false,
     stageHistory: [
       {
-        stage: "Outreached",
+        stage: initialStage,
         enteredAt: now,
-        notes: "Lead created and outreach initiated",
+        notes:
+          initialStage === "Potential"
+            ? "Added to Potential Leads queue"
+            : "Lead created and outreach initiated",
       },
     ],
   });
@@ -218,6 +223,10 @@ export async function getFreelanceDashboardMetrics(
 
   const allClients = await FreelanceClient.find(query).lean();
 
+  const potentialLeadsCount = allClients.filter(
+    (c) => c.currentStage === "Potential"
+  ).length;
+
   const totalLeads = allClients.filter(
     (c) => c.currentStage === "Outreached" || c.currentStage === "Scoping"
   ).length;
@@ -249,12 +258,13 @@ export async function getFreelanceDashboardMetrics(
     return diffDays >= 7;
   }).length;
 
-  // Count Jar: Leads reached out today
+  // Count Jar: Leads reached out today (excluding uncontacted Potential leads)
   const todayOutreachCount = allClients.filter(
-    (c) => c.outreachDate === clientToday
+    (c) => c.currentStage !== "Potential" && c.outreachDate === clientToday
   ).length;
 
   return {
+    potentialLeadsCount,
     totalLeads,
     activeProjects,
     upcomingDeadlinesCount,

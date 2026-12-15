@@ -37,6 +37,7 @@ const STAGE_BADGE_VARIANTS: Record<
   FreelanceStage,
   "default" | "applied" | "interview" | "offer" | "rejected"
 > = {
+  Potential: "default",
   Outreached: "default",
   Scoping: "interview",
   Contract: "offer",
@@ -63,6 +64,7 @@ export default function FreelanceDashboardView({
   const [stageFilter, setStageFilter] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [snoozingId, setSnoozingId] = useState<string | null>(null);
+  const [markingOutreachedId, setMarkingOutreachedId] = useState<string | null>(null);
   const [tableCopiedId, setTableCopiedId] = useState<string | null>(null);
 
   const handleTableCopy = async (c: IFreelanceClient) => {
@@ -131,6 +133,28 @@ export default function FreelanceDashboardView({
       setSnoozingId(null);
     }
   };
+
+  const handleMarkOutreached = async (clientId: string) => {
+    setMarkingOutreachedId(clientId);
+    try {
+      const res = await fetch(`/api/freelance/clients/${clientId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          currentStage: "Outreached",
+          ...(todayString ? { outreachDate: todayString } : {}),
+        }),
+      });
+      if (res.ok) {
+        fetchDashboardData();
+      }
+    } finally {
+      setMarkingOutreachedId(null);
+    }
+  };
+
+  const potentialLeads = clients.filter((c) => c.currentStage === "Potential");
+  const contactedClients = clients.filter((c) => c.currentStage !== "Potential");
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
@@ -300,9 +324,75 @@ export default function FreelanceDashboardView({
         </Card>
       )}
 
+      {/* Potential Leads Queue (Uncontacted Prospects) */}
+      {potentialLeads.length > 0 && (
+        <Card className="p-4 border-sky-500/30 bg-sky-500/5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Users className="w-4 h-4 text-sky-400" />
+              <h3 className="text-xs font-bold uppercase tracking-wider text-sky-400">
+                Potential Leads Queue ({potentialLeads.length})
+              </h3>
+            </div>
+            <span className="text-[11px] text-[var(--muted)]">
+              Ready for cold call / WhatsApp — click Mark Outreached once contacted
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            {potentialLeads.map((lead) => (
+              <div
+                key={lead._id}
+                className="flex flex-col justify-between gap-2 p-3 rounded-xl bg-[var(--surface)] border border-[var(--border)]"
+              >
+                <div className="space-y-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <Link
+                      href={`/freelance/clients/${lead._id}`}
+                      className="text-xs font-semibold text-[var(--foreground)] hover:text-[var(--accent-text)] transition-colors"
+                    >
+                      {lead.companyName}
+                    </Link>
+                    <Badge variant="default" className="text-[10px] shrink-0">
+                      {lead.leadSource}
+                    </Badge>
+                  </div>
+                  <p className="text-[11px] text-[var(--muted)]">
+                    {lead.location || "Location not set"}
+                    {lead.mobile ? ` · ${lead.mobile}` : ""}
+                  </p>
+                  {lead.initialNotes && (
+                    <p className="text-[11px] text-[var(--foreground)]/80 line-clamp-2">
+                      {lead.initialNotes}
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-end gap-2 pt-1.5 border-t border-[var(--border)]">
+                  <Link href={`/freelance/clients/${lead._id}`}>
+                    <Button variant="ghost" size="sm" className="text-xs h-7 px-2.5">
+                      Open
+                    </Button>
+                  </Link>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => handleMarkOutreached(lead._id!)}
+                    disabled={markingOutreachedId === lead._id}
+                    className="text-xs h-7 px-2.5"
+                  >
+                    {markingOutreachedId === lead._id ? "Updating..." : "Mark Outreached"}
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+
       {/* Contacted Businesses Directory & 1-Click Copy Section */}
       <ContactedLeadsSection
-        clients={clients}
+        clients={contactedClients}
         todayString={todayString}
         onOpenQuickAddLead={onOpenQuickAddLead}
       />
@@ -320,7 +410,7 @@ export default function FreelanceDashboardView({
                 : "bg-[var(--surface-hover)] text-[var(--muted)] hover:text-[var(--foreground)] border border-[var(--border)]"
             }`}
           >
-            All ({metrics.totalLeads + metrics.activeProjects})
+            All ({(metrics.potentialLeadsCount || 0) + metrics.totalLeads + metrics.activeProjects})
           </button>
           {FREELANCE_STAGES.map((stage) => (
             <button

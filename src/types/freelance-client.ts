@@ -1,4 +1,5 @@
 export type FreelanceStage =
+  | "Potential"
   | "Outreached"
   | "Scoping"
   | "Contract"
@@ -8,6 +9,7 @@ export type FreelanceStage =
   | "Post-launch";
 
 export const FREELANCE_STAGES: FreelanceStage[] = [
+  "Potential",
   "Outreached",
   "Scoping",
   "Contract",
@@ -176,6 +178,7 @@ export interface IFreelanceClient {
 }
 
 export interface IFreelanceDashboardMetrics {
+  potentialLeadsCount?: number;
   totalLeads: number;
   activeProjects: number;
   upcomingDeadlinesCount: number;

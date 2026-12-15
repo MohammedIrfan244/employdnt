@@ -54,6 +54,7 @@ const FreelanceClientSchema = new Schema<IFreelanceClient>(
       type: String,
       required: true,
       enum: [
+        "Potential",
         "Outreached",
         "Scoping",
         "Contract",

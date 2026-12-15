@@ -65,6 +65,7 @@ export async function POST(req: NextRequest) {
       outreachDate: body.outreachDate || new Date().toISOString().split("T")[0],
       initialNotes: body.initialNotes,
       stageDueDate: body.stageDueDate,
+      currentStage: body.currentStage === "Potential" ? "Potential" : "Outreached",
     });
 
     return NextResponse.json({ success: true, data: client }, { status: 201 });

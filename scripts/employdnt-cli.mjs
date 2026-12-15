@@ -460,6 +460,7 @@ async function main() {
             outreachDate: flags.date || new Date().toISOString().split("T")[0],
             initialNotes: flags.notes,
             stageDueDate: flags.due,
+            currentStage: flags.stage === "Potential" ? "Potential" : "Outreached",
           };
 
       if (serverUp) {
@@ -471,6 +472,7 @@ async function main() {
       const created = await withDb(async (db) => {
         const email = await resolveDirectUserEmail(db, userEmail);
         const now = new Date();
+        const initialStage = body.currentStage === "Potential" ? "Potential" : "Outreached";
         const doc = {
           userEmail: email,
           companyName: String(body.companyName || "").trim(),
@@ -482,12 +484,18 @@ async function main() {
           leadSource: body.leadSource || "Other",
           outreachDate: body.outreachDate || now.toISOString().split("T")[0],
           initialNotes: body.initialNotes?.trim(),
-          currentStage: "Outreached",
+          currentStage: initialStage,
           stageEnteredAt: now,
           stageDueDate: body.stageDueDate?.trim(),
           isCompleted: false,
           isArchived: false,
-          stageHistory: [{ stage: "Outreached", enteredAt: now, notes: "Lead created via CLI" }],
+          stageHistory: [
+            {
+              stage: initialStage,
+              enteredAt: now,
+              notes: initialStage === "Potential" ? "Added to Potential Leads via CLI" : "Lead created via CLI",
+            },
+          ],
           createdAt: now,
           updatedAt: now,
         };

@@ -7,6 +7,7 @@ const execFileAsync = promisify(execFile);
 const CLI_PATH = "D:\\myprojects\\employdnt\\scripts\\employdnt-cli.mjs";
 
 const STAGES = [
+  "Potential",
   "Outreached",
   "Scoping",
   "Contract",
@@ -92,6 +93,7 @@ const TOOLS = [
         location: { type: "string" },
         source: { type: "string", enum: LEAD_SOURCES },
         outreachDate: { type: "string", description: "YYYY-MM-DD" },
+        stage: { type: "string", enum: ["Potential", "Outreached"], description: "Defaults to Outreached; use Potential for uncontacted prospects." },
         notes: { type: "string" },
         due: { type: "string", description: "YYYY-MM-DD" },
       },
@@ -271,6 +273,7 @@ async function handleToolCall(name, args = {}) {
       pushFlag(cliArgs, "--location", args.location);
       pushFlag(cliArgs, "--source", args.source);
       pushFlag(cliArgs, "--date", args.outreachDate);
+      pushFlag(cliArgs, "--stage", args.stage);
       pushFlag(cliArgs, "--notes", args.notes);
       pushFlag(cliArgs, "--due", args.due);
       return runCli(cliArgs);

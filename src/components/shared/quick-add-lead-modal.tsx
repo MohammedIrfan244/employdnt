@@ -54,6 +54,7 @@ export default function QuickAddLeadModal({
   const [mobile, setMobile] = useState("");
   const [website, setWebsite] = useState("");
   const [leadSource, setLeadSource] = useState<LeadSource>("LinkedIn");
+  const [initialStage, setInitialStage] = useState<"Outreached" | "Potential">("Outreached");
   const [outreachDate, setOutreachDate] = useState("");
   const [stageDueDate, setStageDueDate] = useState("");
   const [initialNotes, setInitialNotes] = useState("");
@@ -146,6 +147,7 @@ export default function QuickAddLeadModal({
           mobile,
           website,
           leadSource,
+          currentStage: initialStage,
           outreachDate: submissionDate,
           stageDueDate: stageDueDate || undefined,
           initialNotes,
@@ -378,7 +380,7 @@ export default function QuickAddLeadModal({
             </div>
           </div>
 
-          {/* Lead Source & Outreach Date */}
+          {/* Lead Source & Initial Stage */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
               <label className="text-xs font-medium text-[var(--foreground)]">
@@ -391,6 +393,23 @@ export default function QuickAddLeadModal({
               />
             </div>
 
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-[var(--foreground)]">
+                Pipeline Bucket
+              </label>
+              <Select
+                value={initialStage}
+                onChange={(val) => setInitialStage(val as "Outreached" | "Potential")}
+                options={[
+                  { value: "Outreached", label: "Outreached (Contacted)" },
+                  { value: "Potential", label: "Potential Lead (To Call)" },
+                ]}
+              />
+            </div>
+          </div>
+
+          {/* Outreach Date */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
               <label className="text-xs font-medium text-[var(--foreground)] flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-[var(--muted)]" />
